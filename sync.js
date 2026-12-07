@@ -80,49 +80,63 @@
 
   /* -------- tela de entrada (as duas páginas) -------- */
   const ACESSO = window.ROMA_ACESSO || ["dono", "loja"];
-  const lcss = `.rs-login{position:fixed;inset:0;z-index:45;background:var(--band,#6b2c4f);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
-.rs-login form{max-width:380px;width:100%}.rs-login .b{font:800 18px Archivo,Inter,sans-serif;margin-bottom:14px}
-.rs-login h1{font:800 32px/1.05 Archivo,Inter,sans-serif;margin:0 0 10px;color:#fff}.rs-login p{opacity:.9;margin:0 0 18px}
+  const lcss = `.rs-login{position:fixed;inset:0;z-index:45;background:var(--band,#6b2c4f);color:#fff;overflow:auto;padding:max(24px,4vh) 20px}
+.rs-login .in{max-width:820px;margin:0 auto}.rs-login .b{font:800 18px Archivo,Inter,sans-serif;margin-bottom:10px}
+.rs-login h1{font:800 clamp(30px,5vw,44px)/1.05 Archivo,Inter,sans-serif;margin:0 0 8px;color:#fff}.rs-login .sub{opacity:.88;margin:0 0 24px}
+.rs-login .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.rs-login form{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.18);border-radius:18px;padding:20px;display:flex;flex-direction:column}
+.rs-login form.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5)}
+.rs-login h2{font:800 22px Archivo,Inter,sans-serif;margin:0 0 4px;color:#fff}.rs-login form p{margin:0 0 16px;opacity:.85;font-size:14px;flex:1}
 .rs-login label{color:#fff}.rs-login input{margin-bottom:12px}.rs-login button{width:100%;background:#fff;color:#6b2c4f;border-color:#fff}
-.rs-login .m{min-height:22px;font-weight:600;margin:12px 0;opacity:1}.rs-login a{color:#fff}
+.rs-login .m{min-height:22px;font-weight:600;margin-top:10px;font-size:14px}
+@media(max-width:640px){.rs-login .duo{grid-template-columns:minmax(0,1fr)}}
 body:not(.rs-ok) .rs-pill{display:none!important}.rs-sair{background:transparent!important;border:0!important;color:#fff!important;font-weight:600;padding:8px 2px!important;min-height:0!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer}`;
   const ls = document.createElement("style"); ls.textContent = lcss; document.head.appendChild(ls);
+  const aqui = ACESSO.includes("loja") ? "estoque" : "gestao";
   const login = document.createElement("div");
   login.className = "rs-login"; login.hidden = true;
-  login.innerHTML = `<form><div class="b">Roma Fitness</div><h1></h1><p></p>
-    <label for="rs-l-senha">Senha</label><input id="rs-l-senha" type="password" autocomplete="current-password">
-    <button type="submit">Entrar</button><div class="m" role="status"></div>
-    <p class="alt" style="font-size:14px"></p></form>`;
+  login.innerHTML = `<div class="in"><div class="b">Roma Fitness</div><h1>Entrar</h1><p class="sub">Escolha seu acesso e digite a senha.</p>
+   <div class="duo">
+    <form data-dest="gestao" class="${aqui === "gestao" ? "on" : ""}"><h2>Gestão</h2><p>Preços, custos, lucro e estoque.</p>
+     <label for="rs-g">Senha da gestão</label><input id="rs-g" type="password" autocomplete="current-password">
+     <button type="submit">Entrar na gestão</button><div class="m" role="status"></div></form>
+    <form data-dest="estoque" class="${aqui === "estoque" ? "on" : ""}"><h2>Equipe</h2><p>Estoque, vendas e preço de venda.</p>
+     <label for="rs-e">Senha da equipe</label><input id="rs-e" type="password" autocomplete="current-password">
+     <button type="submit">Entrar no estoque</button><div class="m" role="status"></div></form>
+   </div></div>`;
   document.body.appendChild(login);
-  login.querySelector("h1").textContent = window.ROMA_TITULO || "Entrar";
-  login.querySelector("p").textContent = window.ROMA_SUB || "Entre com a senha da loja.";
-  if (!ACESSO.includes("loja")) login.querySelector(".alt").innerHTML = 'É da equipe? <a href="estoque.html">Ir para o Estoque</a>';
-  const lmsg = t => { login.querySelector(".m").textContent = t; };
+  const lmsg = (t, dest) => { login.querySelector(`form[data-dest="${dest || aqui}"] .m`).textContent = t; };
 
   function gate() {
     const c = load(CFG) || {}, ok = !!(c.senha && ACESSO.includes(c.papel));
     document.body.classList.toggle("rs-ok", ok);
     login.hidden = ok;
     document.documentElement.style.overflow = ok ? "" : "hidden";
-    if (!ok && c.papel && c.senha && !ACESSO.includes(c.papel)) lmsg("Essa senha é da equipe. Ela dá acesso só ao Estoque.");
+    if (!ok && c.papel && c.senha && !ACESSO.includes(c.papel)) lmsg("Essa senha é da equipe. Use o acesso Equipe.", "gestao");
     let sair = document.querySelector(".rs-sair");
     const nav = document.querySelector(".nav");
     if (ok && nav && !sair) { sair = document.createElement("button"); sair.type = "button"; sair.className = "rs-sair"; sair.textContent = "Sair"; sair.onclick = logout; nav.appendChild(sair); }
     if (sair) sair.hidden = !ok;
-    if (!ok) setTimeout(() => { const i = login.querySelector("input"); if (i && document.activeElement !== i) i.focus(); }, 50);
+    if (!ok) setTimeout(() => { const i = login.querySelector(`form[data-dest="${aqui}"] input`); if (i && !login.contains(document.activeElement)) i.focus(); }, 50);
   }
-  login.querySelector("form").addEventListener("submit", async e => {
+  login.querySelectorAll("form").forEach(f => f.addEventListener("submit", async e => {
     e.preventDefault();
-    const senha = login.querySelector("input").value.trim();
-    if (!senha) { lmsg("Digite a senha."); return; }
-    const btn = login.querySelector("button"); btn.disabled = true; lmsg("Conferindo…");
+    const dest = f.dataset.dest, inp = f.querySelector("input"), senha = inp.value.trim();
+    login.querySelectorAll(".m").forEach(m => m.textContent = "");
+    if (!senha) { lmsg("Digite a senha.", dest); return; }
+    const btn = f.querySelector("button"); btn.disabled = true; lmsg("Conferindo…", dest);
     const r = await window.romaSync.connect(senha); btn.disabled = false;
     const c = load(CFG) || {};
-    if (r === "ok" && ACESSO.includes(c.papel)) { login.querySelector("input").value = ""; lmsg(""); gate(); if (typeof window.romaRefresh === "function") window.romaRefresh(); }
-    else if (r === "ok") lmsg("Essa senha é da equipe. Ela dá acesso só ao Estoque.");
-    else if (r === "senha") lmsg("Senha incorreta.");
-    else lmsg("Sem conexão com a planilha. Confira a internet e tente de novo.");
-  });
+    if (r === "ok" && dest === "gestao" && c.papel !== "dono") { lmsg("Essa é a senha da equipe. Use o acesso Equipe, ao lado.", dest); return; }
+    if (r === "ok") {
+      inp.value = ""; lmsg("", dest);
+      const pagina = dest === "gestao" ? "index.html" : "estoque.html";
+      if (dest !== aqui) { location.href = pagina; return; }
+      gate(); if (typeof window.romaRefresh === "function") window.romaRefresh();
+    }
+    else if (r === "senha") lmsg("Senha incorreta.", dest);
+    else lmsg("Sem conexão com a planilha. Confira a internet.", dest);
+  }));
 
   async function logout() {
     await flush();

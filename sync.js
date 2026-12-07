@@ -152,6 +152,10 @@
   }
 
   window.romaSync = {
+    async connect(senha) {
+      const c = load(CFG) || {}; put(CFG, { url: c.url || URL_PADRAO, senha });
+      return pull(true);
+    },
     changed(k) {
       if (!KEYS[k] || (ready() && !podeGravar(k))) return;
       const m = meta(); if (!m.pend.includes(k)) m.pend.push(k); put(META, m);

@@ -3,7 +3,7 @@
    e traz o que outros aparelhos alteraram. */
 (function () {
   // Endereço do script da planilha (termina em /exec). Pode ficar vazio: a página pergunta.
-  const URL_PADRAO = "https://script.google.com/macros/s/AKfycbxVeA3vcvxXPHBKtsq6RLdyUd4J0ZOT2swjxNJJFf2Hdi4wE3fdss6uReBdq6cmvnvt/exec";
+  const URL_PADRAO = "https://script.google.com/macros/s/AKfycbwDCr1m_ILp_2hR8sWqZ-p9HLjJDwhmDRe4m5fhfJBWalWG3uT-qdoy_fm8pbp_TIMl/exec";
   const KEYS = { precos: "romaFitness", estoque: "romaEstoque", vitrine: "romaVitrine" };
   const GRAVA = { dono: ["precos", "estoque", "vitrine"], loja: ["estoque"] };
   const podeGravar = k => GRAVA[cfg().papel || "dono"].includes(k);
@@ -12,8 +12,10 @@
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const raw = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {} };
-  const cfg = () => { const c = load(CFG) || {}; if (!c.url && URL_PADRAO) c.url = URL_PADRAO; return c; };
-  const meta = () => { const m = load(META) || {}; m.versao = m.versao || {}; m.enviado = m.enviado || {}; m.pend = m.pend || []; return m; };
+  const cfg = () => { const c = load(CFG) || {}; if (URL_PADRAO) c.url = URL_PADRAO; return c; };
+  const meta = () => { let m = load(META) || {}; const u = cfg().url || "";
+    if (m.url !== undefined && m.url !== u) m = { pend: Object.keys(KEYS).filter(k => raw(KEYS[k])) }; // planilha nova: reenviar o que este aparelho tem
+    m.url = u; m.versao = m.versao || {}; m.enviado = m.enviado || {}; m.pend = m.pend || []; return m; };
   const ready = () => { const c = cfg(); return !!(c.url && c.senha); };
 
   let timer = null, working = false;
@@ -109,7 +111,7 @@
       if (!r.ok) { status(r.erro === "senha" ? "Senha incorreta" : "Erro na planilha", "err"); return r.erro || "erro"; }
       setPapel(r.papel);
       const dados = r.dados || {}, m = meta();
-      for (const k in KEYS) if (podeGravar(k) && !(dados[k] && dados[k].valor) && raw(KEYS[k]) && !m.pend.includes(k)) { m.versao[k] = 0; m.pend.push(k); }
+      for (const k in KEYS) if (podeGravar(k) && !(dados[k] && dados[k].valor) && raw(KEYS[k])) { m.versao[k] = 0; delete m.enviado[k]; if (!m.pend.includes(k)) m.pend.push(k); }
       put(META, m);
       apply(dados);
       working = false;

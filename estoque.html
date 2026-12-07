@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roma Fitness · Estoque</title>
+<meta name="claude:search" content="Controle de estoque da loja Roma Fitness, de moda fitness. Cada modelo de roupa é cadastrado uma vez com seus tamanhos e cores, e o estoque aparece numa grade de cores por tamanhos. A pessoa registra entradas, vendas e ajustes e vê o preço de venda final, que vem da página de preços. Tem histórico, alertas de reposição e backup. Parecido com uma planilha de estoque ou grade de inventário de loja.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: balcão de loja — rápido de usar entre um cliente e outro
+   IDEA: a prateleira — cada modelo com sua etiqueta de preço e a grade de tamanhos x cores
+   PICTURE: cartões de modelo com a grade de quantidades, tocáveis para registrar movimento
+   COLOUR and TYPE: vinho #6b2c4f da calculadora, coral de acento; Archivo + Inter
+   LAYOUT: números no topo, registrar movimento, estoque por modelo, cadastro de modelos, histórico, backup */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140b10);--ink:light-dark(#1d1118,#f6ecf1);--mute:light-dark(#6d5d66,#b9a6b0);--wine:light-dark(#6b2c4f,#c9729e);--band:light-dark(#6b2c4f,#2a1320);--soft:light-dark(#f7ecf2,#22121b);--line:light-dark(#e6d6df,#3b2431);--acc:light-dark(#e8553d,#ff7a5f);--ok:light-dark(#1d7a4a,#5bd08f);--warn:light-dark(#a86400,#f2b546);--bad:light-dark(#c0261c,#ff6b5e);--card:light-dark(#fff,#1c1016)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:14px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}.alt{background:var(--soft)}
+input,select,button{font:inherit;font-size:16px}
+input,select{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--wine);background:var(--wine);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--wine)}button.sm{min-height:36px;padding:0 10px;font-size:14px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute);font-weight:600}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff}
+.nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:18px}
+.brand{font-family:Archivo,sans-serif;font-weight:800;font-size:18px;margin-right:auto}
+.nav a{color:#fff;text-decoration:none;font-weight:600;padding:8px 2px;border-bottom:2px solid transparent}
+.nav a[aria-current]{border-color:var(--acc)}
+.top h1{font-size:clamp(30px,4.5vw,48px)}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.kpi div{background:rgba(255,255,255,.1);border-radius:14px;padding:16px;font-size:14px}
+.kpi strong{display:block;font-family:Archivo,sans-serif;font-size:clamp(24px,3.4vw,36px);line-height:1.1;margin-top:4px;white-space:nowrap}
+@media(max-width:760px){.kpi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="wrap">
+  <nav class="nav"><span class="brand">Roma Fitness</span><a href="index.html" id="nav-precos">Preços</a><a href="estoque.html" aria-current="page">Estoque</a></nav>
+  <h1>Estoque da loja</h1>
+  <div class="kpi">
+    <div>Peças em estoque<strong id="k-pecas">0</strong></div>
+    <div>Valor em estoque (preço de venda)<strong id="k-venda">R$ 0</strong></div>
+    <div>Vendido neste mês<strong id="k-mes">R$ 0</strong></div>
+    <div>Variações para repor<strong id="k-baixo">0</strong></div>
+  </div>
+</div></header>
+
+<style>
+.mov{display:grid;grid-template-columns:240px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 100px auto;gap:10px;align-items:end}
+.tipo{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.tipo button{flex:1;border:0;border-radius:0;background:transparent;color:var(--ink);padding:0 6px;font-size:14px}
+.tipo button[aria-pressed=true]{background:var(--wine);color:#fff}
+.prev{margin-top:12px;font-size:15px;min-height:24px}
+@media(max-width:900px){.mov{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mov .w2{grid-column:1/-1}}
+</style>
+<section class="band alt" id="registrar"><div class="wrap">
+  <h2>Registrar movimento</h2>
+  <form class="mov" id="f-mov">
+    <div class="w2"><label>Tipo</label><div class="tipo" role="group" aria-label="Tipo de movimento">
+      <button type="button" data-t="entrada" aria-pressed="true">Entrada</button><button type="button" data-t="venda" aria-pressed="false">Venda</button><button type="button" data-t="ajuste" aria-pressed="false">Ajuste</button></div></div>
+    <div class="w2"><label for="m-prod">Modelo</label><select id="m-prod"></select></div>
+    <div><label for="m-tam">Tamanho</label><select id="m-tam"></select></div>
+    <div><label for="m-cor">Cor</label><select id="m-cor"></select></div>
+    <div><label for="m-qtd" id="l-qtd">Quantidade</label><input id="m-qtd" inputmode="numeric" value="1"></div>
+    <button type="submit" id="b-mov">Registrar entrada</button>
+  </form>
+  <div class="prev" id="prev"></div>
+  <p class="note">Dica: toque numa quantidade da grade abaixo para preencher modelo, tamanho e cor aqui.</p>
+</div></section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.bar input[type=search]{max-width:320px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h3{font-size:19px}
+.price{font-family:Archivo,sans-serif;font-weight:800;font-size:22px;color:var(--wine);white-space:nowrap;text-align:right}
+.price small{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}
+.semp{font-size:13px;font-weight:600;color:var(--warn);text-align:right;max-width:170px}.semp a{color:var(--wine)}
+.grid td,.grid th{text-align:center;padding:6px 4px;border-bottom:1px solid var(--line)}.grid th:first-child,.grid td:first-child{text-align:left}
+.grid button{min-height:36px;min-width:40px;padding:0 6px;border-radius:8px;border:1.5px solid transparent;background:var(--soft);color:var(--ink);font-family:Archivo,sans-serif;font-weight:700}
+.grid button.z{background:light-dark(#fde3df,#3a1512);color:var(--bad)}.grid button.l{background:light-dark(#fff1d6,#33270f);color:var(--warn)}
+.grid button:hover{border-color:var(--wine)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.foot input{width:64px;min-height:34px;padding:2px 6px;text-align:right;display:inline-block}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Estoque por modelo</h2>
+  <div class="bar"><input id="busca" type="search" placeholder="Buscar modelo ou cor" aria-label="Buscar"><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="so-baixo" style="width:20px;min-height:20px"> Só o que precisa repor</label></div>
+  <div class="cards" id="cards"></div>
+  <p class="note" style="margin-top:12px">Vermelho = esgotado. Amarelo = no mínimo ou abaixo.</p>
+</div></section>
+
+<style>
+.fm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;min-width:52px;padding:0 12px;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+.fm .full{grid-column:1/-1}.fm .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:700px){.fm{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="modelos"><div class="wrap">
+  <h2 id="fm-tit">Cadastrar modelo</h2>
+  <form class="fm" id="f-mod">
+    <div class="full"><label for="n-nome">Nome do modelo</label><input id="n-nome" placeholder="Ex.: Legging cintura alta" required></div>
+    <div><label>Tamanhos</label><div class="chips" id="chips"></div>
+      <label for="n-outros" style="margin-top:10px;font-weight:500">Outros tamanhos (separe por vírgula)</label><input id="n-outros" placeholder="Ex.: 36, 38, 40"></div>
+    <div><label for="n-cores">Cores (separe por vírgula)</label><input id="n-cores" placeholder="Ex.: Preto, Azul marinho, Rosa">
+      <p class="note">Deixe em branco se o modelo tem cor única.</p></div>
+    <div class="full acts"><button type="submit" id="b-mod">Cadastrar modelo</button><button type="button" class="ghost" id="b-cancel" hidden>Cancelar edição</button><span class="note" id="n-msg"></span></div>
+  </form>
+  <p class="note">O preço de venda final aparece no cartão do modelo assim que for definido na gestão da loja.</p>
+</div></section>
+
+<style>.hist td:last-child:not([colspan]){text-align:right}</style>
+<section class="band"><div class="wrap">
+  <h2>Histórico</h2>
+  <div class="scroll"><table class="hist stack"><thead><tr><th>Data</th><th>Tipo</th><th>Modelo</th><th class="num">Qtd.</th><th class="num">Valor</th><th>Ação</th></tr></thead><tbody id="hist"></tbody></table></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Backup</h2>
+  <p>Com a planilha conectada (botão no canto da tela), o estoque fica igual em qualquer aparelho e também aparece na Planilha Google da loja. O backup é uma cópia extra de segurança.</p>
+  <div class="bar"><button type="button" id="b-down">Baixar backup</button><label style="margin:0"><span style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--wine);border-radius:10px;color:var(--wine);font-weight:600;cursor:pointer">Restaurar backup</span><input type="file" id="f-up" accept=".json,application/json" hidden></label><button type="button" class="ghost" id="b-csv">Copiar estoque (para Excel)</button><span class="note" id="b-msg"></span></div>
+</div></section>
+
+<style>@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font:400 13px Inter,sans-serif}.stack td[colspan]{padding-inline-start:0}.stack td[colspan]::before{display:none}}</style>
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=v=>{if(typeof v==="number")return v;v=String(v||"").trim().replace(/\s|R\$/g,"");if(v.includes(","))v=v.replace(/\./g,"").replace(",",".");const n=parseFloat(v);return isNaN(n)?0:n};
+const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const clean=s=>String(s).trim().replace(/\s+/g," ").replace(/\|/g,"/");
+const list=s=>[...new Set(String(s).split(",").map(clean).filter(Boolean))];
+const SIZES=["PP","P","M","G","GG","XG","Único"],UNICA="Única";
+let V={itens:{},parc:1},E,tipo="entrada",editing=null;
+function loadE(){E=load("romaEstoque")||{};
+ if(Array.isArray(E.itens)){const n={modelos:{},est:{},mov:[]},byId={};/* migra versão anterior */
+  for(const it of E.itens){const m=n.modelos[it.p]||(n.modelos[it.p]={tams:[],cores:[],min:num(it.m)||2}),c=it.c?clean(it.c):UNICA;
+   if(!m.tams.includes(it.t))m.tams.push(it.t);if(it.c&&!m.cores.includes(c))m.cores.push(c);n.est[it.p+"|"+it.t+"|"+c]=(n.est[it.p+"|"+it.t+"|"+c]||0)+it.q;byId[it.id]=[it.p,it.t,c]}
+  n.mov=(E.mov||[]).map(x=>{const k=byId[x.item]||[x.p,"",""];return{id:x.id,d:x.d,tipo:x.tipo,p:k[0],t:k[1],c:k[2],q:x.q,v:x.v,ant:x.ant,novo:x.novo}});E=n;saveE()}
+ E.modelos=E.modelos||{};E.est=E.est||{};E.mov=E.mov||[]}
+const saveE=()=>{try{localStorage.setItem("romaEstoque",JSON.stringify(E))}catch(e){}if(window.romaSync)window.romaSync.changed("estoque")};
+const readP=()=>{const v=load("romaVitrine");V=v&&v.itens?v:{itens:{},parc:1}};/* só preço final de venda: esta página não recebe custos */
+function preco(nome){const p=num(V.itens[nome]);return p>0?p:null}
+const maxParc=()=>Math.max(1,num(V.parc));
+function modelos(){/* une os modelos do estoque com as peças cadastradas em Preços */
+ for(const n of Object.keys(E.modelos))if(E.modelos[n].auto&&!(n in V.itens))delete E.modelos[n];
+ for(const n of Object.keys(V.itens))if(!E.modelos[n])E.modelos[n]={tams:["P","M","G","GG"],cores:[],min:2,auto:true};
+ return Object.keys(E.modelos).sort((a,b)=>a.localeCompare(b,"pt-BR"))}
+const coresDe=m=>m.cores.length?m.cores:[UNICA];
+const qty=(p,t,c)=>E.est[p+"|"+t+"|"+c]||0;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function fillSel(){const p=$("m-prod").value,names=modelos(),m=E.modelos[p]||E.modelos[names[0]];
+ $("m-prod").innerHTML=names.length?names.map(n=>`<option${n===p?" selected":""}>${esc(n)}</option>`).join("")+'<option value="__novo">+ Cadastrar novo modelo</option>':'<option value="__novo">+ Cadastrar o primeiro modelo</option>';
+ fillVar()}
+function fillVar(){const m=E.modelos[$("m-prod").value],t=$("m-tam").value,c=$("m-cor").value;
+ $("m-tam").innerHTML=m?m.tams.map(x=>`<option${x===t?" selected":""}>${esc(x)}</option>`).join(""):"";
+ $("m-cor").innerHTML=m?coresDe(m).map(x=>`<option${x===c?" selected":""}>${esc(x)}</option>`).join(""):""}
+function render(){
+ readP();const names=modelos(),q=$("busca").value.trim().toLowerCase(),sb=$("so-baixo").checked,np=maxParc();
+ let pecas=0,valor=0,baixo=0;
+ const html=names.map(n=>{const m=E.modelos[n],cs=coresDe(m),pr=preco(n);let tot=0,low=0;
+  for(const t of m.tams)for(const c of cs){const v=qty(n,t,c);tot+=Math.max(0,v);if(v<=num(m.min))low++}
+  if(m.auto)low=0;pecas+=tot;if(pr)valor+=tot*pr;baixo+=low;
+  if(q&&!(n+" "+cs.join(" ")).toLowerCase().includes(q))return"";if(sb&&!low)return"";
+  const head=pr?`<div class="price">${brl(pr)}<small>até ${np}x de ${brl(pr/np)}</small></div>`:`<div class="semp">Preço de venda ainda não definido</div>`;
+  const grid=m.tams.length?`<div class="scroll"><table class="grid"><thead><tr><th>Cor</th>${m.tams.map(t=>`<th>${esc(t)}</th>`).join("")}<th>Total</th></tr></thead><tbody>${cs.map(c=>{let rt=0;
+   return `<tr><td>${esc(c)}</td>${m.tams.map(t=>{const v=qty(n,t,c);rt+=Math.max(0,v);return `<td><button type="button" class="${v<=0?"z":v<=num(m.min)?"l":""}" data-pick="${esc(n)}|${esc(t)}|${esc(c)}" aria-label="${esc(n)} ${esc(t)} ${esc(c)}: ${v} peças">${v}</button></td>`}).join("")}<td class="num"><b>${rt}</b></td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">Sem tamanhos. Toque em Editar e escolha os tamanhos.</p>`;
+  return `<article class="card"><header><div><h3>${esc(n)}</h3><div class="note">${tot} peças${pr?" · "+brl(tot*pr)+" em estoque":""}</div></div>${head}</header>${grid}
+   <div class="foot"><span>Repor quando chegar a <input inputmode="numeric" data-min="${esc(n)}" value="${esc(m.min)}" aria-label="Estoque mínimo de ${esc(n)}"> peças</span><span><button type="button" class="ghost sm" data-edit="${esc(n)}">Editar</button> <button type="button" class="ghost sm" data-rm="${esc(n)}">Remover</button></span></div></article>`}).join("");
+ $("cards").innerHTML=html||`<p class="note">${names.length?"Nada encontrado com esse filtro.":"Nenhum modelo ainda. Cadastre o primeiro na seção Cadastrar modelo."}</p>`;
+ const now=new Date(),vm=E.mov.filter(x=>x.tipo==="venda"&&new Date(x.d).getMonth()===now.getMonth()&&new Date(x.d).getFullYear()===now.getFullYear());
+ $("k-pecas").textContent=pecas.toLocaleString("pt-BR");$("k-venda").textContent=brl(valor);$("k-baixo").textContent=baixo;
+ $("k-mes").textContent=brl(vm.reduce((a,x)=>a+(x.v||0),0));
+ $("hist").innerHTML=E.mov.slice(-60).reverse().map((x,i)=>`<tr><td>${new Date(x.d).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${{entrada:"Entrada",venda:"Venda",ajuste:"Ajuste"}[x.tipo]}</td><td>${esc(x.p)} · ${esc(x.t)} · ${esc(x.c)}</td><td class="num">${x.tipo==="venda"?"−"+x.q:x.tipo==="entrada"?"+"+x.q:"= "+x.novo}</td><td class="num">${x.v?brl(x.v):"–"}</td><td>${i===0?`<button class="ghost sm" data-undo="${esc(x.id)}">Desfazer</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6" class="note">Sem movimentos ainda.</td></tr>`;
+ fillSel();preview();
+}
+function preview(){const p=$("m-prod").value,m=E.modelos[p];if(!m){$("prev").textContent="";return}
+ const t=$("m-tam").value,c=$("m-cor").value,n=Math.max(0,Math.round(num($("m-qtd").value))),pr=preco(p),em=qty(p,t,c);
+ $("l-qtd").textContent=tipo==="ajuste"?"Quantidade contada":"Quantidade";
+ let h=pr?`Preço de venda: <b>${brl(pr)}</b>`:`<span class="warn">Preço de venda ainda não definido</span>`;
+ if(tipo==="venda"&&pr)h+=` · Total da venda: <b>${brl(pr*n)}</b>`;
+ h+=` · Em estoque (${esc(t)}, ${esc(c)}): <b>${em}</b>`;
+ if(tipo==="venda"&&n>em)h+=` · <span class="bad">Venda maior que o estoque</span>`;
+ $("prev").innerHTML=h}
+/* movimento */
+document.querySelectorAll(".tipo button").forEach(b=>b.onclick=()=>{tipo=b.dataset.t;document.querySelectorAll(".tipo button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("b-mov").textContent={entrada:"Registrar entrada",venda:"Registrar venda",ajuste:"Ajustar"}[tipo];preview()});
+$("m-prod").addEventListener("change",()=>{if($("m-prod").value==="__novo"){$("m-prod").selectedIndex=0;startNew();return}fillVar();preview()});
+["m-tam","m-cor","m-qtd"].forEach(id=>$(id).addEventListener("input",preview));
+$("f-mov").addEventListener("submit",e=>{e.preventDefault();const p=$("m-prod").value,m=E.modelos[p],t=$("m-tam").value,c=$("m-cor").value,n=Math.round(num($("m-qtd").value));
+ if(!m||!t||!c||n<0||(n===0&&tipo!=="ajuste"))return;const k=p+"|"+t+"|"+c,mv={id:uid(),d:new Date().toISOString(),tipo,p,t,c,q:n};
+ if(tipo==="entrada")E.est[k]=qty(p,t,c)+n;else if(tipo==="venda"){E.est[k]=qty(p,t,c)-n;const pr=preco(p);mv.v=pr?pr*n:0}else{mv.ant=qty(p,t,c);mv.novo=n;E.est[k]=n}
+ delete m.auto;E.mov.push(mv);if(E.mov.length>3000)E.mov=E.mov.slice(-3000);saveE();$("m-qtd").value=1;render()});
+/* cadastro de modelo */
+function chips(sel){$("chips").innerHTML=SIZES.map(s=>`<button type="button" data-sz="${s}" aria-pressed="${sel.includes(s)}">${s}</button>`).join("")}
+function startNew(){editing=null;$("fm-tit").textContent="Cadastrar modelo";$("b-mod").textContent="Cadastrar modelo";$("b-cancel").hidden=true;$("n-nome").disabled=false;
+ $("n-nome").value=$("n-outros").value=$("n-cores").value="";chips(["P","M","G","GG"]);$("modelos").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("n-nome").focus(),400)}
+function startEdit(n){const m=E.modelos[n];editing=n;$("fm-tit").textContent="Editar "+n;$("b-mod").textContent="Salvar alterações";$("b-cancel").hidden=false;
+ $("n-nome").value=n;$("n-nome").disabled=true;chips(m.tams.filter(t=>SIZES.includes(t)));$("n-outros").value=m.tams.filter(t=>!SIZES.includes(t)).join(", ");$("n-cores").value=m.cores.join(", ");$("n-msg").textContent="";$("modelos").scrollIntoView({behavior:"smooth"})}
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-sz]");if(b)b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")});
+$("b-cancel").onclick=()=>{startNew();$("n-msg").textContent=""};
+$("f-mod").addEventListener("submit",e=>{e.preventDefault();
+ const n=editing||clean($("n-nome").value),tams=[...document.querySelectorAll("#chips [aria-pressed=true]")].map(b=>b.dataset.sz).concat(list($("n-outros").value)),cores=list($("n-cores").value);
+ if(!n){$("n-msg").textContent="Dê um nome ao modelo.";return}if(!tams.length){$("n-msg").textContent="Escolha pelo menos um tamanho.";return}
+ if(editing){const m=E.modelos[n],cs=cores.length?cores:[UNICA],perde=Object.keys(E.est).filter(k=>{const[p,t,c]=k.split("|");return p===n&&E.est[k]>0&&(!tams.includes(t)||!cs.includes(c))});
+  if(perde.length){$("n-msg").textContent="Ainda há peças em "+perde.map(k=>k.split("|").slice(1).join(" ")).join(", ")+". Zere esse estoque antes de tirar o tamanho ou a cor.";return}
+  m.tams=tams;m.cores=cores;delete m.auto;saveE();$("n-msg").textContent=n+" atualizado.";startNew();render();return}
+ const ex=modelos().find(x=>x.toLowerCase()===n.toLowerCase());if(ex&&!E.modelos[ex].auto){$("n-msg").textContent="Já existe um modelo com esse nome.";return}
+ const nome=ex||n;E.modelos[nome]={tams,cores,min:2};
+ saveE();startNew();$("n-msg").textContent=nome+" cadastrado. O preço de venda aparece aqui assim que for definido na gestão.";render();$("m-prod").value=nome;fillVar();preview();
+ $("registrar").scrollIntoView({behavior:"smooth"})});
+/* cliques na grade e nos cartões */
+document.addEventListener("click",e=>{const d=e.target.closest("[data-pick],[data-edit],[data-rm],[data-undo]");if(!d)return;const ds=d.dataset;
+ if(ds.pick){const[p,t,c]=ds.pick.split("|");$("m-prod").value=p;fillVar();$("m-tam").value=t;$("m-cor").value=c;preview();$("registrar").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("m-qtd").focus(),400)}
+ if(ds.edit)startEdit(ds.edit);
+ if(ds.rm){const n=ds.rm,tot=Object.keys(E.est).filter(k=>k.split("|")[0]===n).reduce((a,k)=>a+Math.max(0,E.est[k]),0);
+  if(tot>0){alertMsg(n+" ainda tem "+tot+" peça(s) em estoque. Zere o estoque antes de remover.");return}
+  delete E.modelos[n];for(const k of Object.keys(E.est))if(k.split("|")[0]===n)delete E.est[k];saveE();render()}
+ if(ds.undo){const i=E.mov.findIndex(x=>x.id===ds.undo);if(i<0)return;const x=E.mov[i],k=x.p+"|"+x.t+"|"+x.c;
+  if(x.tipo==="entrada")E.est[k]=qty(x.p,x.t,x.c)-x.q;else if(x.tipo==="venda")E.est[k]=qty(x.p,x.t,x.c)+x.q;else E.est[k]=x.ant;E.mov.splice(i,1);saveE();render()}});
+const alertMsg=t=>{$("cards").insertAdjacentHTML("beforebegin",`<p class="bad" id="amsg" style="font-weight:600">${esc(t)}</p>`);setTimeout(()=>{const a=$("amsg");if(a)a.remove()},5000)};
+document.addEventListener("change",e=>{const n=e.target.dataset.min;if(n===undefined||!E.modelos[n])return;E.modelos[n].min=Math.max(0,Math.round(num(e.target.value)));saveE();render()});
+$("busca").addEventListener("input",render);$("so-baixo").addEventListener("change",render);
+/* backup */
+$("b-down").onclick=()=>{const blob=new Blob([JSON.stringify({estoque:E},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="roma-fitness-backup-"+new Date().toLocaleDateString("pt-BR").split("/").reverse().join("-")+".json";document.body.appendChild(a);a.click();a.remove();$("b-msg").textContent="Backup baixado."};
+$("f-up").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.estoque)throw 0;localStorage.setItem("romaEstoque",JSON.stringify(d.estoque));loadE();$("b-msg").textContent="Backup restaurado.";render()}catch(err){$("b-msg").textContent="Esse arquivo não é um backup válido."}e.target.value=""};
+$("b-csv").onclick=async()=>{const rows=[["Modelo","Tamanho","Cor","Quantidade","Preço de venda","Valor em estoque"]];
+ for(const n of modelos()){const m=E.modelos[n],pr=preco(n);for(const c of coresDe(m))for(const t of m.tams){const v=qty(n,t,c);rows.push([n,t,c,v,pr?pr.toFixed(2).replace(".",","):"",pr?(Math.max(0,v)*pr).toFixed(2).replace(".",","):""])}}
+ try{await navigator.clipboard.writeText(rows.map(r=>r.join("\t")).join("\n"));$("b-msg").textContent="Copiado. Cole no Excel."}catch(err){$("b-msg").textContent="Não foi possível copiar neste navegador."}};
+/* comunicação com a página de Preços */
+window.addEventListener("storage",e=>{if(e.key==="romaEstoque")loadE();if(e.key==="romaVitrine"||e.key==="romaEstoque")render();if(e.key==="romaSyncCfg")navGate()});
+window.addEventListener("pageshow",()=>{loadE();render()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadE();render()}});
+new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document.body,{childList:true,subtree:true});
+window.romaRefresh=()=>{loadE();render()};
+function navGate(){const c=load("romaSyncCfg")||{};$("nav-precos").hidden=c.papel==="loja"}
+window.romaPapel=()=>{navGate();render()};navGate();
+window.romaTabelas=k=>{if(k!=="estoque")return null;readP();const f=v=>Math.round(v*100)/100;
+ const est=[["Modelo","Tamanho","Cor","Quantidade","Preço de venda","Valor em estoque"]];
+ for(const n of modelos()){const m=E.modelos[n],p=preco(n);for(const c of coresDe(m))for(const t of m.tams){const v=qty(n,t,c);est.push([n,t,c,v,p?f(p):"",p?f(Math.max(0,v)*p):""])}}
+ const mov=[["Data","Tipo","Modelo","Tamanho","Cor","Quantidade","Valor da venda"]].concat(E.mov.slice().reverse().map(x=>[new Date(x.d).toLocaleString("pt-BR"),{entrada:"Entrada",venda:"Venda",ajuste:"Ajuste"}[x.tipo],x.p,x.t,x.c,x.tipo==="ajuste"?x.novo:x.q,x.v?f(x.v):""]));
+ return{"Estoque":est,"Movimentos":mov}};
+loadE();chips(["P","M","G","GG"]);render();
+}
+</script>
+<script src="sync.js"></script>
+</body>
+</html>

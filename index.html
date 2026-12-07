@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roma Fitness · Precificação</title>
+<meta name="claude:search" content="Calculadora de preço de venda da loja Roma Fitness, de moda fitness. A pessoa digita o custo da peça e vê o preço sugerido numa etiqueta grande, o lucro líquido em cada forma de pagamento (Pix, débito, crédito parcelado) e o preço mínimo. Tem lista de produtos e uma área de configuração com custos fixos, impostos, comissão, meta de lucro e taxas da maquininha. Parecido com uma planilha de precificação ou calculadora de markup.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro, prático, de balcão — qualquer vendedora entende em 5 segundos
+   IDEA: a etiqueta de preço pendurada na peça
+   PICTURE: etiqueta grande com o preço sugerido + barra que divide o preço em custo, impostos, taxa e lucro
+   COLOUR and TYPE: vinho #6b2c4f dominante, rosa-claro de apoio, coral como acento; Archivo + Inter
+   LAYOUT: calculadora no topo (entradas | etiqueta), formas de pagamento, produtos, configuração */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140b10);--ink:light-dark(#1d1118,#f6ecf1);--mute:light-dark(#6d5d66,#b9a6b0);--wine:light-dark(#6b2c4f,#c9729e);--band:light-dark(#6b2c4f,#2a1320);--soft:light-dark(#f7ecf2,#22121b);--line:light-dark(#e6d6df,#3b2431);--acc:light-dark(#e8553d,#ff7a5f);--ok:light-dark(#1d7a4a,#5bd08f);--warn:light-dark(#a86400,#f2b546);--bad:light-dark(#c0261c,#ff6b5e);--card:light-dark(#fff,#1c1016)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:14px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+input,select,button{font:inherit;font-size:16px}
+input,select{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--wine);background:var(--wine);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--wine)}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute);font-weight:600}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bloq" hidden style="position:fixed;inset:0;z-index:40;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center"><div style="max-width:420px"><div style="font:800 18px Archivo,sans-serif;margin-bottom:12px">Roma Fitness</div><h1 style="font-size:32px;margin-bottom:12px">Área restrita</h1><p style="opacity:.9">Esta página é só para a gestão da loja. Use a página de Estoque para consultar preços e registrar movimentos.</p><p><a href="estoque.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;background:#fff;color:#6b2c4f;font-weight:700;text-decoration:none">Ir para o Estoque</a></p></div></div>
+
+<style>
+.top{background:var(--band);color:#fff}
+.top h1{font-size:clamp(30px,4.5vw,48px)}
+.nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:18px}
+.brand{font-family:Archivo,sans-serif;font-weight:800;font-size:18px;margin-right:auto}
+.nav a{color:#fff;text-decoration:none;font-weight:600;padding:8px 2px;border-bottom:2px solid transparent}
+.nav a[aria-current]{border-color:var(--acc)}
+.top p{margin:8px 0 0;opacity:.85;max-width:60ch}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);margin-top:28px;align-items:start}
+.calc .fields{display:grid;gap:14px;background:var(--card);color:var(--ink);padding:20px;border-radius:16px}
+.calc .fields .hint{font-size:13px;color:var(--mute);margin-top:4px}
+.tag{position:relative;background:#fff;color:#1d1118;border-radius:18px 18px 18px 18px;padding:34px 28px 26px;box-shadow:0 18px 40px rgba(0,0,0,.28);clip-path:polygon(14% 0,100% 0,100% 100%,0 100%,0 14%)}
+.tag::before{content:"";position:absolute;left:22px;top:22px;width:18px;height:18px;border-radius:50%;background:var(--band);box-shadow:inset 0 2px 3px rgba(0,0,0,.4)}
+.tag .lbl{font-size:14px;font-weight:600;color:#6d5d66;margin-left:36px}
+.tag .big{font-size:clamp(46px,8vw,84px);font-weight:800;color:#6b2c4f;margin:4px 0 6px;white-space:nowrap}
+.tag .sub{font-size:15px;color:#4a3a43}
+.split{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:18px 0 10px}
+.split i{display:block;height:100%;transition:width .35s ease}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#4a3a43}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.legend b{width:11px;height:11px;border-radius:3px;display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;border-top:1px dashed #d9c6d0;padding-top:14px}
+.kpis div{font-size:13px;color:#6d5d66}.kpis strong{display:block;font-size:22px;font-family:Archivo,sans-serif;color:#1d1118;white-space:nowrap}
+.sample{font-size:12px;opacity:.75;margin-top:10px}
+@media(max-width:760px){.calc{grid-template-columns:minmax(0,1fr)}.tag{order:-1}}
+@media(max-width:420px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<header class="band top"><div class="wrap">
+  <nav class="nav"><span class="brand">Roma Fitness</span><a href="index.html" aria-current="page">Preços</a><a href="estoque.html">Estoque</a></nav>
+  <h1>Quanto cobrar por esta peça?</h1>
+  <p>Digite o custo da peça. O preço já sai com a meta de lucro limpo, depois de impostos, comissão, taxa da maquininha e custos fixos da loja.</p>
+  <div class="calc">
+    <div class="fields">
+      <div><label for="c-custo">Custo da peça (R$)</label><input id="c-custo" inputmode="decimal" value="100"></div>
+      <div><label for="c-pag">Forma de pagamento</label><select id="c-pag"></select></div>
+      <div><label for="c-preco">Preço que vou cobrar (opcional)</label><input id="c-preco" inputmode="decimal" placeholder="Em branco = preço sugerido"><div class="hint" id="c-hint"></div></div>
+    </div>
+    <div class="tag" aria-live="polite">
+      <div class="lbl" id="t-lbl">Preço sugerido</div>
+      <div class="big" id="t-preco">R$ 0</div>
+      <div class="sub" id="t-sub"></div>
+      <div class="split" id="t-split"></div>
+      <div class="legend" id="t-leg"></div>
+      <div class="kpis">
+        <div>Lucro limpo<strong id="k-lucro">–</strong></div>
+        <div>Lucro sobre o custo<strong id="k-lc">–</strong></div>
+        <div>Preço mínimo<strong id="k-min">–</strong></div>
+      </div>
+    </div>
+  </div>
+  
+</div></header>
+
+<style>.pay td:first-child{font-weight:600}.pill{display:inline-block;min-width:64px;text-align:right}</style>
+<section class="band"><div class="wrap">
+  <h2>Quanto sobra em cada forma de pagamento</h2>
+  <p class="note" style="margin-top:-6px">Mesmo preço de venda para todas as formas. Verde = bateu a meta, amarelo = abaixo da meta, vermelho = prejuízo.</p>
+  <div class="scroll"><table class="pay"><thead><tr><th>Forma</th><th class="num">Taxa</th><th class="num">Parcela</th><th class="num">Você recebe</th><th class="num">Lucro limpo</th><th class="num">Lucro s/ custo</th></tr></thead><tbody id="pay"></tbody></table></div>
+</div></section>
+
+<style>
+.prod{background:var(--soft)}
+.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:16px}
+.prod td button{min-height:36px;padding:0 10px;font-size:14px}
+.pin{width:110px;min-height:36px;padding:4px 8px;text-align:right}
+.falta td{background:light-dark(#fff6e5,#2a2010)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+@media(max-width:640px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add>div:first-child{grid-column:1/-1}}
+</style>
+<section class="band prod"><div class="wrap">
+  <h2>Minhas peças</h2>
+  <form class="add" id="f-add">
+    <div><label for="p-nome">Peça</label><input id="p-nome" placeholder="Ex.: Legging suplex" required></div>
+    <div><label for="p-custo">Custo (R$)</label><input id="p-custo" inputmode="decimal" required></div>
+    <div><label for="p-preco">Preço praticado</label><input id="p-preco" inputmode="decimal" placeholder="Opcional"></div>
+    <button type="submit">Adicionar</button>
+  </form>
+  <div class="scroll"><table><thead><tr><th>Peça</th><th class="num">Custo (R$)</th><th class="num">Preço sugerido</th><th class="num">Preço praticado</th><th class="num">Preço de venda</th><th class="num">Lucro limpo</th><th class="num">Lucro s/ custo</th><th class="num">Preço mínimo</th><th></th></tr></thead><tbody id="plist"></tbody></table></div>
+  <div class="actions"><button class="ghost" id="b-copy" type="button">Copiar lista (para colar no Excel)</button><span class="note" id="copy-msg"></span></div>
+  <p class="note">Modelos cadastrados na página de Estoque aparecem aqui sem custo: informe o custo (e, se quiser, o preço praticado) e o preço de venda final passa para o estoque. Com a planilha conectada (botão no canto da tela), tudo fica igual em qualquer aparelho.</p>
+</div></section>
+
+<style>
+.cfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.box h3{font-family:Archivo,sans-serif;font-size:18px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 36px;gap:8px;margin-bottom:8px;align-items:center}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-bottom:8px;align-items:center;font-size:15px}
+.x{min-height:36px;padding:0;background:transparent;color:var(--mute);border:0;font-size:20px}
+.tot{display:flex;justify-content:space-between;font-weight:700;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.eq{background:var(--band);color:#fff;border-radius:16px;padding:18px;margin-top:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.eq div{font-size:13px;opacity:.85}.eq strong{display:block;font-family:Archivo,sans-serif;font-size:24px;opacity:1;white-space:nowrap}
+@media(max-width:900px){.cfg{grid-template-columns:minmax(0,1fr)}.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+  <h2>Configuração da loja</h2>
+  <div class="cfg">
+    <div class="box"><h3>Custos fixos por mês</h3><div id="fixos"></div>
+      <button class="ghost" type="button" id="b-fixo" style="width:100%">+ Adicionar custo</button>
+      <div class="tot"><span>Total</span><span id="fx-tot" class="num"></span></div></div>
+    <div class="box"><h3>Metas e percentuais</h3>
+      <div class="row2"><label for="s-imp">Impostos (% da venda)</label><input id="s-imp" inputmode="decimal"></div>
+      <div class="row2"><label for="s-com">Comissão (% da venda)</label><input id="s-com" inputmode="decimal"></div>
+      <div class="row2"><label for="s-meta">Meta de lucro limpo sobre o custo (%)</label><input id="s-meta" inputmode="decimal"></div>
+      <div class="row2"><label for="s-pecas">Peças vendidas por mês</label><input id="s-pecas" inputmode="numeric"></div>
+      <div class="row2"><label for="s-cm">Custo médio da peça (R$)</label><input id="s-cm" inputmode="decimal"></div>
+      <div class="row2"><label for="s-ref">Preço garante a meta no</label><select id="s-ref"></select></div>
+      <p class="note" id="s-rateio"></p></div>
+    <div class="box"><h3>Taxas da maquininha (%)</h3><div id="taxas"></div><p class="note">Estimativas de mercado. Troque pelas taxas reais da sua maquininha.</p></div>
+  </div>
+  <div class="eq" id="eq"></div>
+  <div class="actions"><button class="ghost" type="button" id="b-reset">Voltar aos valores iniciais</button></div>
+</div></section>
+
+<script>
+{
+const DEF={fixos:[["Aluguel",0],["Salários",0],["Encargos",0],["Contador",0],["Internet",0]],imp:10,com:3,meta:100,pecas:100,cm:0,ref:"Pix",
+ taxas:[["Dinheiro",0],["Pix",0],["Débito",1.4],["Crédito 1x",3.2]].concat(Array.from({length:11},(_,i)=>["Crédito "+(i+2)+"x",+(4.2+0.8*i).toFixed(1)])),
+ prods:[]};
+let S;try{S=JSON.parse(localStorage.getItem("romaFitness"))}catch(e){}
+if(!S||!S.taxas)S=JSON.parse(JSON.stringify(DEF));
+const ehEquipe=()=>{try{return(JSON.parse(localStorage.getItem("romaSyncCfg"))||{}).papel==="loja"}catch(e){return false}};
+const vitrine=()=>{if(ehEquipe())return;const b=base(),it={};for(const r of S.prods){const c=num(r[1]),pv=num(r[2]),p=pv>0?pv:c>0?sug(c,b):0;if(p)it[r[0]]=p}
+ const cr=S.taxas.filter(t=>/^Crédito \d+x$/.test(t[0])).map(t=>parseInt(t[0].replace(/\D/g,"")));const v=JSON.stringify({itens:it,parc:cr.length?Math.max(...cr):1});
+ let old=null;try{old=localStorage.getItem("romaVitrine")}catch(e){}
+ if(old!==v){try{localStorage.setItem("romaVitrine",v)}catch(e){}if(window.romaSync)window.romaSync.changed("vitrine")}};
+const doEstoque=()=>{let E=null;try{E=JSON.parse(localStorage.getItem("romaEstoque"))}catch(e){}let add=false;
+ for(const n of Object.keys((E&&E.modelos)||{}))if(!S.prods.some(r=>r[0]===n)){S.prods.push([n,"",""]);add=true}return add};
+const save=()=>{if(ehEquipe())return;try{localStorage.setItem("romaFitness",JSON.stringify(S))}catch(e){}if(window.romaSync)window.romaSync.changed("precos");vitrine()};
+const $=id=>document.getElementById(id);
+const num=v=>{if(typeof v==="number")return v;v=String(v||"").trim().replace(/\s|R\$/g,"");if(v.includes(","))v=v.replace(/\./g,"").replace(",",".");const n=parseFloat(v);return isNaN(n)?0:n};
+const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pct=v=>(v*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const taxa=n=>{const t=S.taxas.find(x=>x[0]===n);return t?num(t[1])/100:0};
+function base(){const F=S.fixos.reduce((a,f)=>a+num(f[1]),0),P=Math.max(1,num(S.pecas));return{F,R:F/P,imp:num(S.imp)/100,com:num(S.com)/100,meta:num(S.meta)/100,tref:taxa(S.ref)}}
+const sug=(c,b)=>{const d=1-b.imp-b.com-b.tref;if(d<=0)return 0;return Math.ceil((c*(1+b.meta)+b.R)/d+0.1)-0.1};
+const lucro=(p,c,t,b)=>p-c-p*(b.imp+b.com+t)-b.R;
+const minimo=(c,b)=>(c+b.R)/(1-b.imp-b.com);
+const cls=(lc,b)=>lc<0?"bad":lc>=b.meta-0.005?"ok":"warn";
+const opts=sel=>S.taxas.map(t=>`<option${t[0]===sel?" selected":""}>${esc(t[0])}</option>`).join("");
+
+function calc(){
+ const b=base(),c=num($("c-custo").value),pv=num($("c-preco").value),s=sug(c,b),p=pv>0?pv:s,pag=$("c-pag").value,t=taxa(pag),L=lucro(p,c,t,b),mn=minimo(c,b);
+ $("t-lbl").textContent=pv>0?"Preço que você vai cobrar":"Preço sugerido";
+ $("t-preco").textContent=brl(p);
+ $("t-sub").textContent=pv>0?"Sugerido: "+brl(s):"Pagamento em "+pag+(pag.startsWith("Crédito ")&&pag!=="Crédito 1x"?" · "+pag.replace("Crédito ","")+" de "+brl(p/parseInt(pag.replace(/\D/g,""))):"");
+ const parts=[["Custo",c,"#b9a6b0"],["Impostos",p*b.imp,"#e8553d"],["Comissão",p*b.com,"#f2a33a"],["Taxa",p*t,"#8a6bbf"],["Custos fixos",b.R,"#4a3a43"],["Lucro",Math.max(0,L),"#1d7a4a"]];
+ const tot=parts.reduce((a,x)=>a+x[1],0)||1;
+ $("t-split").innerHTML=parts.map(x=>`<i style="width:${x[1]/tot*100}%;background:${x[2]}" title="${x[0]}"></i>`).join("");
+ $("t-leg").innerHTML=parts.filter(x=>x[1]>0).map(x=>`<span><b style="background:${x[2]}"></b>${x[0]} ${brl(x[1])}</span>`).join("");
+ const lc=c>0?L/c:0;
+ $("k-lucro").textContent=brl(L);$("k-lucro").className=L<0?"bad":"";
+ $("k-lc").textContent=pct(lc);$("k-lc").className=cls(lc,b);
+ $("k-min").textContent=brl(mn);
+ $("c-hint").textContent=pv>0&&pv<mn?"Atenção: abaixo do preço mínimo, esta peça dá prejuízo.":"";$("c-hint").className="hint bad";
+ $("pay").innerHTML=S.taxas.map(([n])=>{const tx=taxa(n),k=n.startsWith("Crédito ")?parseInt(n.replace(/\D/g,"")):1,l=lucro(p,c,tx,b),q=c>0?l/c:0;
+  return `<tr><td>${esc(n)}</td><td class="num">${pct(tx)}</td><td class="num">${k>1?k+"x "+brl(p/k):brl(p)}</td><td class="num">${brl(p*(1-tx))}</td><td class="num ${l<0?"bad":""}">${brl(l)}</td><td class="num"><b class="pill ${cls(q,b)}">${pct(q)}</b></td></tr>`}).join("");
+}
+function prods(){
+ const b=base(),f=v=>v===""||v==null||num(v)===0?"":String(v).replace(".",",");
+ $("plist").innerHTML=S.prods.length?S.prods.map((r,i)=>{const c=num(r[1]),pv=num(r[2]),ci=`<td class="num"><input class="pin" inputmode="decimal" data-pc="${i}" value="${esc(f(r[1]))}" placeholder="Informe" aria-label="Custo de ${esc(r[0])}"></td>`,pi=`<td class="num"><input class="pin" inputmode="decimal" data-pp="${i}" value="${esc(f(r[2]))}" placeholder="Sugerido" aria-label="Preço praticado de ${esc(r[0])}"></td>`,del=`<td><button class="ghost" data-del="${i}" aria-label="Remover ${esc(r[0])}">Remover</button></td>`;
+  if(c<=0)return `<tr class="falta"><td><b>${esc(r[0])}</b></td>${ci}<td class="num note">–</td>${pi}<td class="num">${pv>0?"<b>"+brl(pv)+"</b>":"–"}</td><td colspan="3" class="warn" style="font-size:14px">Informe o custo para calcular o preço e o lucro</td>${del}</tr>`;
+  const s=sug(c,b),p=pv>0?pv:s,l=lucro(p,c,b.tref,b),q=l/c,mn=minimo(c,b);
+  return `<tr><td><b>${esc(r[0])}</b></td>${ci}<td class="num">${brl(s)}</td>${pi}<td class="num ${pv>0&&pv<mn?"bad":""}"><b>${brl(p)}</b></td><td class="num ${l<0?"bad":""}">${brl(l)}</td><td class="num"><b class="${cls(q,b)}">${pct(q)}</b></td><td class="num">${brl(mn)}</td>${del}</tr>`}).join(""):`<tr><td colspan="9" class="note">Nenhuma peça cadastrada ainda. Use o formulário acima ou cadastre modelos na página de Estoque.</td></tr>`;
+}
+function cfg(){
+ $("fixos").innerHTML=S.fixos.map((f,i)=>`<div class="row"><input aria-label="Descrição" data-fx="${i}" data-k="0" value="${esc(f[0])}"><input aria-label="Valor" class="num" inputmode="decimal" data-fx="${i}" data-k="1" value="${esc(String(f[1]).replace(".",","))}"><button class="x" data-rfx="${i}" aria-label="Remover">×</button></div>`).join("");
+ $("taxas").innerHTML=S.taxas.map((t,i)=>`<div class="row2"><label for="tx${i}">${esc(t[0])}</label><input id="tx${i}" class="num" inputmode="decimal" data-tx="${i}" value="${esc(String(t[1]).replace(".",","))}"></div>`).join("");
+ for(const k of["imp","com","meta","pecas","cm"])$("s-"+k).value=String(S[k]).replace(".",",");
+ $("s-ref").innerHTML=opts(S.ref);
+ if(!$("c-pag").options.length||$("c-pag").dataset.n!=S.taxas.length){$("c-pag").innerHTML=opts(S.ref);$("c-pag").dataset.n=S.taxas.length}
+}
+function summary(){
+ const b=base();
+ $("fx-tot").textContent=brl(b.F);
+ $("s-rateio").textContent="Custo fixo por peça (rateio): "+brl(b.R)+" = "+brl(b.F)+" ÷ "+Math.max(1,num(S.pecas))+" peças.";
+ const cm=num(S.cm),p=sug(cm,b),mc=p-cm-p*(b.imp+b.com+b.tref),pe=mc>0?Math.ceil(b.F/mc):0,lm=Math.max(1,num(S.pecas))*mc-b.F;
+ $("eq").innerHTML=`<div>Preço da peça média<strong>${brl(p)}</strong></div><div>Peças/mês para pagar os fixos<strong>${pe||"–"}</strong></div><div>Faturamento mínimo/mês<strong>${pe?brl(pe*p):"–"}</strong></div><div>Lucro previsto no mês<strong>${brl(lm)}</strong></div>`;
+}
+const all=()=>{summary();calc();prods();save()};
+document.addEventListener("input",e=>{const d=e.target.dataset;
+ if(d.fx!==undefined){S.fixos[d.fx][d.k]=d.k==="1"?e.target.value:e.target.value}
+ else if(d.tx!==undefined){S.taxas[d.tx][1]=e.target.value}
+ else if(e.target.id.startsWith("s-")){S[e.target.id.slice(2)]=e.target.value}
+ else if(!e.target.id.startsWith("c-"))return;
+ all()});
+document.addEventListener("change",e=>{const d=e.target.dataset;
+ if(d.pc!==undefined||d.pp!==undefined){const r=S.prods[+(d.pc??d.pp)];if(!r)return;if(d.pc!==undefined)r[1]=num(e.target.value)>0?num(e.target.value):"";else r[2]=num(e.target.value)>0?e.target.value.trim():"";all();return}
+ if(e.target.id==="s-ref"){S.ref=e.target.value;$("c-pag").value=S.ref;all()}else if(e.target.id==="c-pag")calc()});
+document.addEventListener("click",e=>{const d=e.target.dataset;
+ if(d.del!==undefined){const r=S.prods[+d.del];let est=0;try{const E=JSON.parse(localStorage.getItem("romaEstoque"))||{};for(const k in (E.est||{}))if(k.split("|")[0]===r[0])est+=Math.max(0,E.est[k])}catch(err){}
+  if(est>0){$("copy-msg").textContent=r[0]+" ainda tem "+est+" peça(s) no estoque. Zere o estoque antes de remover.";return}
+  S.prods.splice(+d.del,1);all()}
+ if(d.rfx!==undefined){S.fixos.splice(+d.rfx,1);cfg();all()}});
+$("b-fixo").onclick=()=>{S.fixos.push(["Novo custo",0]);cfg();all()};
+$("b-reset").onclick=()=>{const keep=S.prods;S=JSON.parse(JSON.stringify(DEF));S.prods=keep;$("c-pag").innerHTML="";cfg();all()};
+$("f-add").addEventListener("submit",e=>{e.preventDefault();const n=$("p-nome").value.trim().replace(/\s+/g," ").replace(/\|/g,"/"),c=num($("p-custo").value);if(!n||c<=0)return;if(S.prods.some(r=>r[0].toLowerCase()===n.toLowerCase())){$("copy-msg").textContent="Já existe uma peça com esse nome.";return}
+ S.prods.push([n,c,$("p-preco").value.trim()]);$("p-nome").value=$("p-custo").value=$("p-preco").value="";$("p-nome").focus();all()});
+$("b-copy").onclick=async()=>{const b=base(),rows=[["Peça","Custo","Preço sugerido","Preço de venda","Lucro limpo","Lucro s/ custo","Preço mínimo"]].concat(S.prods.map(r=>{const c=num(r[1]),s=sug(c,b),p=num(r[2])>0?num(r[2]):s,l=lucro(p,c,b.tref,b);return[r[0],c,s,p,l,c>0?l/c:0,minimo(c,b)].map((v,i)=>i===0?v:i===5?pct(v):v.toFixed(2).replace(".",","))}));
+ try{await navigator.clipboard.writeText(rows.map(r=>r.join("\t")).join("\n"));$("copy-msg").textContent="Copiado. Cole no Excel ou no WhatsApp."}catch(err){$("copy-msg").textContent="Não foi possível copiar neste navegador."}};
+doEstoque();cfg();all();
+const reread=()=>{try{const n=JSON.parse(localStorage.getItem("romaFitness"));if(n&&Array.isArray(n.prods)&&JSON.stringify(n)!==JSON.stringify(S)){S=n;cfg();summary();calc();prods();vitrine()}}catch(err){}if(doEstoque()){prods();save()}gate()};
+window.addEventListener("storage",e=>{if(e.key==="romaFitness"||e.key==="romaEstoque"||e.key==="romaSyncCfg")reread()});
+window.romaRefresh=reread;
+function gate(){let c={};try{c=JSON.parse(localStorage.getItem("romaSyncCfg"))||{}}catch(e){}const b=$("bloq");if(c.papel==="loja"){b.hidden=false;document.body.style.overflow="hidden"}else{b.hidden=true;document.body.style.overflow=""}}
+window.romaPapel=gate;gate();
+window.romaTabelas=k=>{if(k!=="precos")return null;const b=base(),f=v=>Math.round(v*100)/100;
+ return[["Peça","Custo","Preço praticado","Preço de venda final","Lucro limpo","Lucro sobre o custo"]].concat(S.prods.map(r=>{const c=num(r[1]),pv=num(r[2]),p=pv>0?pv:c>0?sug(c,b):0,l=c>0&&p?lucro(p,c,b.tref,b):"";return[r[0],c||"",pv||"",p?f(p):"",l===""?"":f(l),l===""?"":f(l/c)]}))};
+window.addEventListener("pageshow",reread);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)reread()});
+}
+</script>
+<script src="sync.js"></script>
+</body>
+</html>

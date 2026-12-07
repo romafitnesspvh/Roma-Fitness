@@ -16,6 +16,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#140b10);--ink:light-dark(#1d1118,#f6ecf1);--mute:light-dark(#6d5d66,#b9a6b0);--wine:light-dark(#6b2c4f,#c9729e);--band:light-dark(#6b2c4f,#2a1320);--soft:light-dark(#f7ecf2,#22121b);--line:light-dark(#e6d6df,#3b2431);--acc:light-dark(#e8553d,#ff7a5f);--ok:light-dark(#1d7a4a,#5bd08f);--warn:light-dark(#a86400,#f2b546);--bad:light-dark(#c0261c,#ff6b5e);--card:light-dark(#fff,#1c1016)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body:not(.rs-ok)>header,body:not(.rs-ok)>section{visibility:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 h2{font-size:clamp(22px,3vw,28px);margin-bottom:14px}
@@ -261,6 +262,7 @@ window.romaTabelas=k=>{if(k!=="estoque")return null;readP();const f=v=>Math.roun
 loadE();chips(["P","M","G","GG"]);render();
 }
 </script>
+<script>window.ROMA_ACESSO=["dono","loja"];window.ROMA_TITULO="Estoque da loja";window.ROMA_SUB="Entre com a senha da loja.";</script>
 <script src="sync.js"></script>
 </body>
 </html>

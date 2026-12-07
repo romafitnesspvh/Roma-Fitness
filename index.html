@@ -16,7 +16,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#140b10);--ink:light-dark(#1d1118,#f6ecf1);--mute:light-dark(#6d5d66,#b9a6b0);--wine:light-dark(#6b2c4f,#c9729e);--band:light-dark(#6b2c4f,#2a1320);--soft:light-dark(#f7ecf2,#22121b);--line:light-dark(#e6d6df,#3b2431);--acc:light-dark(#e8553d,#ff7a5f);--ok:light-dark(#1d7a4a,#5bd08f);--warn:light-dark(#a86400,#f2b546);--bad:light-dark(#c0261c,#ff6b5e);--card:light-dark(#fff,#1c1016)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body>header,body>section{visibility:hidden}body.ok>header,body.ok>section{visibility:visible}body:not(.ok) .rs-pill{display:none!important}
+body:not(.rs-ok)>header,body:not(.rs-ok)>section{visibility:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 h2{font-size:clamp(22px,3vw,28px);margin-bottom:14px}
@@ -36,18 +36,6 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 </style>
 </head>
 <body>
-<div id="bloq" style="position:fixed;inset:0;z-index:40;background:var(--band);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto">
- <form id="login" style="max-width:380px;width:100%">
-  <div style="font:800 18px Archivo,sans-serif;margin-bottom:14px">Roma Fitness</div>
-  <h1 style="font-size:32px;margin-bottom:10px">Área da gestão</h1>
-  <p style="opacity:.9;margin:0 0 18px">Preços, custos e lucro. Entre com a senha da gestão.</p>
-  <label for="l-senha" style="color:#fff">Senha da gestão</label>
-  <input id="l-senha" type="password" autocomplete="current-password" style="margin-bottom:12px">
-  <button type="submit" id="l-ok" style="width:100%;background:#fff;color:#6b2c4f;border-color:#fff">Entrar</button>
-  <p id="l-msg" role="status" style="min-height:22px;font-weight:600;margin:12px 0"></p>
-  <p style="opacity:.85;font-size:14px">É da equipe? <a href="estoque.html" style="color:#fff">Ir para o Estoque</a></p>
- </form>
-</div>
 
 <style>
 .top{background:var(--band);color:#fff}
@@ -253,24 +241,15 @@ doEstoque();cfg();all();
 const reread=()=>{try{const n=JSON.parse(localStorage.getItem("romaFitness"));if(n&&Array.isArray(n.prods)&&JSON.stringify(n)!==JSON.stringify(S)){S=n;cfg();summary();calc();prods();vitrine()}}catch(err){}if(doEstoque()){prods();save()}gate()};
 window.addEventListener("storage",e=>{if(e.key==="romaFitness"||e.key==="romaEstoque"||e.key==="romaSyncCfg")reread()});
 window.romaRefresh=reread;
-function gate(){let c={};try{c=JSON.parse(localStorage.getItem("romaSyncCfg"))||{}}catch(e){}const ok=c.papel==="dono"&&!!c.senha,b=$("bloq");
- b.hidden=ok;document.body.style.overflow=ok?"":"hidden";document.body.classList.toggle("ok",ok);
- if(!ok&&c.papel==="loja")$("l-msg").textContent="Este aparelho está conectado com a senha da equipe."}
-$("login").addEventListener("submit",async e=>{e.preventDefault();const sv=$("l-senha").value.trim();if(!sv){$("l-msg").textContent="Digite a senha.";return}
- if(!window.romaSync||!window.romaSync.connect){$("l-msg").textContent="Não consegui carregar a conexão. Atualize a página.";return}
- $("l-ok").disabled=true;$("l-msg").textContent="Conferindo…";const r=await window.romaSync.connect(sv);$("l-ok").disabled=false;
- let c={};try{c=JSON.parse(localStorage.getItem("romaSyncCfg"))||{}}catch(err){}
- if(r==="ok"&&c.papel==="dono"){$("l-senha").value="";$("l-msg").textContent="";reread();gate()}
- else if(r==="ok"){$("l-msg").textContent="Essa é a senha da equipe. Ela dá acesso só ao Estoque."}
- else if(r==="senha")$("l-msg").textContent="Senha incorreta.";
- else $("l-msg").textContent="Sem conexão com a planilha. Confira a internet e tente de novo."});
-window.romaPapel=gate;gate();
+function gate(){}
+window.romaPapel=()=>reread();
 window.romaTabelas=k=>{if(k!=="precos")return null;const b=base(),f=v=>Math.round(v*100)/100;
  return[["Peça","Custo","Preço praticado","Preço de venda final","Lucro limpo","Lucro sobre o custo"]].concat(S.prods.map(r=>{const c=num(r[1]),pv=num(r[2]),p=pv>0?pv:c>0?sug(c,b):0,l=c>0&&p?lucro(p,c,b.tref,b):"";return[r[0],c||"",pv||"",p?f(p):"",l===""?"":f(l),l===""?"":f(l/c)]}))};
 window.addEventListener("pageshow",reread);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)reread()});
 }
 </script>
+<script>window.ROMA_ACESSO=["dono"];window.ROMA_TITULO="Área da gestão";window.ROMA_SUB="Preços, custos e lucro. Entre com a senha da gestão.";</script>
 <script src="sync.js"></script>
 </body>
 </html>

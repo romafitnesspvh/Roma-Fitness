@@ -36,7 +36,8 @@
 .rs-box h3{font:800 20px Archivo,Inter,sans-serif;margin:0 0 6px}.rs-box p{margin:6px 0 12px;color:var(--mute,#666);font-size:14px}
 .rs-box label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 .rs-box .rs-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.rs-box .rs-msg{min-height:20px;font-size:14px;margin-top:10px;font-weight:600}
-@media(min-width:600px){.rs-back{align-items:center}}`;
+@media(min-width:600px){.rs-back{align-items:center}}
+@media(max-width:600px){.rs-pill{right:10px;bottom:10px;min-width:44px;padding:0 17px}.rs-pill span{display:none}body{padding-bottom:64px}}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   const pill = document.createElement("button");
   pill.type = "button"; pill.className = "rs-pill"; pill.innerHTML = "<i></i><span></span>";
@@ -72,10 +73,77 @@
       else msg("Não consegui falar com a planilha. Confira o endereço e a internet.", true);
     };
     $("rs-now").onclick = async () => { msg("Sincronizando…"); const r = await pull(true); msg(r === "ok" ? "Tudo sincronizado." : "Não consegui sincronizar agora.", r !== "ok"); };
-    $("rs-off").onclick = () => { const eraEquipe = cfg().papel === "loja"; localStorage.removeItem(CFG); localStorage.removeItem(META); if (eraEquipe) { localStorage.removeItem(KEYS.estoque); localStorage.removeItem(KEYS.vitrine); } status("Conectar à planilha", "off"); if (typeof window.romaPapel === "function") window.romaPapel(null); if (typeof window.romaRefresh === "function") window.romaRefresh(); close(); };
+    $("rs-off").onclick = () => { close(); logout(); };
     setTimeout(() => (URL_PADRAO ? $("rs-senha") : $("rs-url")).focus(), 50);
   }
   pill.onclick = panel;
+
+  /* -------- tela de entrada (as duas páginas) -------- */
+  const ACESSO = window.ROMA_ACESSO || ["dono", "loja"];
+  const lcss = `.rs-login{position:fixed;inset:0;z-index:45;background:var(--band,#6b2c4f);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.rs-login form{max-width:380px;width:100%}.rs-login .b{font:800 18px Archivo,Inter,sans-serif;margin-bottom:14px}
+.rs-login h1{font:800 32px/1.05 Archivo,Inter,sans-serif;margin:0 0 10px;color:#fff}.rs-login p{opacity:.9;margin:0 0 18px}
+.rs-login label{color:#fff}.rs-login input{margin-bottom:12px}.rs-login button{width:100%;background:#fff;color:#6b2c4f;border-color:#fff}
+.rs-login .m{min-height:22px;font-weight:600;margin:12px 0;opacity:1}.rs-login a{color:#fff}
+body:not(.rs-ok) .rs-pill{display:none!important}.rs-sair{background:transparent!important;border:0!important;color:#fff!important;font-weight:600;padding:8px 2px!important;min-height:0!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer}`;
+  const ls = document.createElement("style"); ls.textContent = lcss; document.head.appendChild(ls);
+  const login = document.createElement("div");
+  login.className = "rs-login"; login.hidden = true;
+  login.innerHTML = `<form><div class="b">Roma Fitness</div><h1></h1><p></p>
+    <label for="rs-l-senha">Senha</label><input id="rs-l-senha" type="password" autocomplete="current-password">
+    <button type="submit">Entrar</button><div class="m" role="status"></div>
+    <p class="alt" style="font-size:14px"></p></form>`;
+  document.body.appendChild(login);
+  login.querySelector("h1").textContent = window.ROMA_TITULO || "Entrar";
+  login.querySelector("p").textContent = window.ROMA_SUB || "Entre com a senha da loja.";
+  if (!ACESSO.includes("loja")) login.querySelector(".alt").innerHTML = 'É da equipe? <a href="estoque.html">Ir para o Estoque</a>';
+  const lmsg = t => { login.querySelector(".m").textContent = t; };
+
+  function gate() {
+    const c = load(CFG) || {}, ok = !!(c.senha && ACESSO.includes(c.papel));
+    document.body.classList.toggle("rs-ok", ok);
+    login.hidden = ok;
+    document.documentElement.style.overflow = ok ? "" : "hidden";
+    if (!ok && c.papel && c.senha && !ACESSO.includes(c.papel)) lmsg("Essa senha é da equipe. Ela dá acesso só ao Estoque.");
+    let sair = document.querySelector(".rs-sair");
+    const nav = document.querySelector(".nav");
+    if (ok && nav && !sair) { sair = document.createElement("button"); sair.type = "button"; sair.className = "rs-sair"; sair.textContent = "Sair"; sair.onclick = logout; nav.appendChild(sair); }
+    if (sair) sair.hidden = !ok;
+    if (!ok) setTimeout(() => { const i = login.querySelector("input"); if (i && document.activeElement !== i) i.focus(); }, 50);
+  }
+  login.querySelector("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const senha = login.querySelector("input").value.trim();
+    if (!senha) { lmsg("Digite a senha."); return; }
+    const btn = login.querySelector("button"); btn.disabled = true; lmsg("Conferindo…");
+    const r = await window.romaSync.connect(senha); btn.disabled = false;
+    const c = load(CFG) || {};
+    if (r === "ok" && ACESSO.includes(c.papel)) { login.querySelector("input").value = ""; lmsg(""); gate(); if (typeof window.romaRefresh === "function") window.romaRefresh(); }
+    else if (r === "ok") lmsg("Essa senha é da equipe. Ela dá acesso só ao Estoque.");
+    else if (r === "senha") lmsg("Senha incorreta.");
+    else lmsg("Sem conexão com a planilha. Confira a internet e tente de novo.");
+  });
+
+  async function logout() {
+    await flush();
+    if (meta().pend.length && ready()) {
+      status("Há alterações ainda não enviadas", "err");
+      const c = load(CFG) || {};
+      if (!document.querySelector(".rs-warn")) {
+        const w = document.createElement("div"); w.className = "rs-back rs-warn";
+        w.innerHTML = '<div class="rs-box"><h3>Alterações não enviadas</h3><p>Algumas alterações deste aparelho ainda não chegaram à planilha (sem internet?). Se sair agora, elas se perdem.</p><div class="rs-acts"><button type="button" class="ghost" data-a="ficar">Ficar e tentar de novo</button><button type="button" data-a="sair">Sair mesmo assim</button></div></div>';
+        document.body.appendChild(w);
+        w.addEventListener("click", ev => { const a = ev.target.dataset.a; if (a === "ficar") { w.remove(); pull(true); } if (a === "sair") { w.remove(); limpar(); } });
+      }
+      return;
+    }
+    limpar();
+  }
+  function limpar() {
+    for (const k in KEYS) { try { localStorage.removeItem(KEYS[k]); } catch (e) {} }
+    try { localStorage.removeItem(CFG); localStorage.removeItem(META); } catch (e) {}
+    location.reload();
+  }
 
   /* -------- sincronização -------- */
   function setPapel(papel) {
@@ -87,6 +155,7 @@
       const m = meta(); m.pend = m.pend.filter(k => podeGravar(k)); delete m.versao.precos; delete m.enviado.precos; put(META, m);
     }
     if (antes !== papel && typeof window.romaPapel === "function") window.romaPapel(papel);
+    gate();
   }
 
   function apply(dados, force) {
@@ -108,7 +177,11 @@
     working = true; status("Atualizando…", "busy");
     try {
       const r = await call({ acao: "ler" });
-      if (!r.ok) { status(r.erro === "senha" ? "Senha incorreta" : "Erro na planilha", "err"); return r.erro || "erro"; }
+      if (!r.ok) {
+        status(r.erro === "senha" ? "Senha incorreta" : "Erro na planilha", "err");
+        if (r.erro === "senha") { const c = load(CFG) || {}; delete c.senha; delete c.papel; put(CFG, c); gate(); }
+        return r.erro || "erro";
+      }
       setPapel(r.papel);
       const dados = r.dados || {}, m = meta();
       for (const k in KEYS) if (podeGravar(k) && !(dados[k] && dados[k].valor) && raw(KEYS[k])) { m.versao[k] = 0; delete m.enviado[k]; if (!m.pend.includes(k)) m.pend.push(k); }
@@ -168,5 +241,6 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) pull(); });
   window.addEventListener("online", () => pull());
   setInterval(() => { if (!document.hidden) pull(); }, 45000);
+  gate();
   if (ready()) pull(); else status("Conectar à planilha", "off");
 })();

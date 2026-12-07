@@ -3,7 +3,7 @@
    e traz o que outros aparelhos alteraram. */
 (function () {
   // Endereço do script da planilha (termina em /exec). Pode ficar vazio: a página pergunta.
-  const URL_PADRAO = "https://script.google.com/macros/s/AKfycbwDCr1m_ILp_2hR8sWqZ-p9HLjJDwhmDRe4m5fhfJBWalWG3uT-qdoy_fm8pbp_TIMl/exec";
+  const URL_PADRAO = "https://script.google.com/macros/s/AKfycbygMsuv73rX_SSvgaQn_-FrpUdNH8lhEMgC-gQS3NgR7hIxORjEQws-jbxjTvdK7PX8/exec";
   const KEYS = { precos: "romaFitness", estoque: "romaEstoque", vitrine: "romaVitrine" };
   const GRAVA = { dono: ["precos", "estoque", "vitrine"], loja: ["estoque"] };
   const podeGravar = k => GRAVA[cfg().papel || "dono"].includes(k);

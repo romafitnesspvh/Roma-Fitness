@@ -60,6 +60,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;border-top:1px dashed #d9c6d0;padding-top:14px}
 .kpis div{font-size:13px;color:#6d5d66}.kpis strong{display:block;font-size:22px;font-family:Archivo,sans-serif;color:#1d1118;white-space:nowrap}
 .sample{font-size:12px;opacity:.75;margin-top:10px}
+.atac{margin-top:14px;padding:12px 14px;border-radius:12px;background:#f7ecf2;color:#1d1118;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}.atac b{font-family:Archivo,sans-serif;font-size:20px;color:#6b2c4f;white-space:nowrap}.atac span{white-space:nowrap}
 @media(max-width:760px){.calc{grid-template-columns:minmax(0,1fr)}.tag{order:-1}}
 @media(max-width:420px){.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
@@ -84,6 +85,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
         <div>Lucro sobre o custo<strong id="k-lc">–</strong></div>
         <div>Preço mínimo<strong id="k-min">–</strong></div>
       </div>
+      <div class="atac" id="t-atac"></div>
     </div>
   </div>
   
@@ -102,6 +104,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 .prod td button{min-height:36px;padding:0 10px;font-size:14px}
 .pin{width:110px;min-height:36px;padding:4px 8px;text-align:right}
 .falta td{background:light-dark(#fff6e5,#2a2010)}
+.prod th.va{color:var(--wine)}.prod td.va{background:light-dark(rgba(107,44,79,.05),rgba(201,114,158,.08))}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
 @media(max-width:640px){.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add>div:first-child{grid-column:1/-1}}
 </style>
@@ -113,13 +116,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
     <div><label for="p-preco">Preço praticado</label><input id="p-preco" inputmode="decimal" placeholder="Opcional"></div>
     <button type="submit">Adicionar</button>
   </form>
-  <div class="scroll"><table><thead><tr><th>Peça</th><th class="num">Custo (R$)</th><th class="num">Preço sugerido</th><th class="num">Preço praticado</th><th class="num">Preço de venda</th><th class="num">Lucro limpo</th><th class="num">Lucro s/ custo</th><th class="num">Preço mínimo</th><th></th></tr></thead><tbody id="plist"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Peça</th><th class="num">Custo (R$)</th><th class="num">Varejo sugerido</th><th class="num">Varejo praticado</th><th class="num">Preço unitário (varejo)</th><th class="num">Lucro varejo</th><th class="num">Lucro s/ custo</th><th class="num va">Atacado sugerido</th><th class="num va">Atacado praticado</th><th class="num va">Preço atacado</th><th class="num va">Lucro atacado</th><th class="num va">Lucro s/ custo</th><th class="num">Preço mínimo</th><th></th></tr></thead><tbody id="plist"></tbody></table></div>
   <div class="actions"><button class="ghost" id="b-copy" type="button">Copiar lista (para colar no Excel)</button><span class="note" id="copy-msg"></span></div>
   <p class="note">Modelos cadastrados na página de Estoque aparecem aqui sem custo: informe o custo (e, se quiser, o preço praticado) e o preço de venda final passa para o estoque. Com a planilha conectada (botão no canto da tela), tudo fica igual em qualquer aparelho.</p>
 </div></section>
 
 <style>
-.cfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
 .box{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
 .box h3{font-family:Archivo,sans-serif;font-size:18px;margin:0 0 12px}
 .row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 36px;gap:8px;margin-bottom:8px;align-items:center}
@@ -144,6 +147,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
       <div class="row2"><label for="s-cm">Custo médio da peça (R$)</label><input id="s-cm" inputmode="decimal"></div>
       <div class="row2"><label for="s-ref">Preço garante a meta no</label><select id="s-ref"></select></div>
       <p class="note" id="s-rateio"></p></div>
+    <div class="box"><h3>Atacado</h3>
+      <div class="row2" style="grid-template-columns:minmax(0,1fr)"><label for="s-amodo">Como calcular o preço do atacado</label><select id="s-amodo"><option value="meta">Meta de lucro sobre o custo</option><option value="desc">Desconto sobre o preço de varejo</option></select></div>
+      <div class="row2"><label for="s-apct" id="l-apct">Meta de lucro no atacado (%)</label><input id="s-apct" inputmode="decimal"></div>
+      <div class="row2"><label for="s-amin">Atacado a partir de (peças)</label><input id="s-amin" inputmode="numeric"></div>
+      <p class="note" id="s-anota"></p></div>
     <div class="box"><h3>Taxas da maquininha (%)</h3><div id="taxas"></div><p class="note">Estimativas de mercado. Troque pelas taxas reais da sua maquininha.</p></div>
   </div>
   <div class="eq" id="eq"></div>
@@ -152,18 +160,19 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
 
 <script>
 {
-const DEF={fixos:[["Aluguel",0],["Salários",0],["Encargos",0],["Contador",0],["Internet",0]],imp:10,com:3,meta:100,pecas:100,cm:0,ref:"Pix",
+const DEF={fixos:[["Aluguel",0],["Salários",0],["Encargos",0],["Contador",0],["Internet",0]],imp:10,com:3,meta:100,pecas:100,cm:0,ref:"Pix",amodo:"meta",apct:50,amin:6,
  taxas:[["Dinheiro",0],["Pix",0],["Débito",1.4],["Crédito 1x",3.2]].concat(Array.from({length:11},(_,i)=>["Crédito "+(i+2)+"x",+(4.2+0.8*i).toFixed(1)])),
  prods:[]};
 let S;try{S=JSON.parse(localStorage.getItem("romaFitness"))}catch(e){}
 if(!S||!S.taxas)S=JSON.parse(JSON.stringify(DEF));
 const ehEquipe=()=>{try{return(JSON.parse(localStorage.getItem("romaSyncCfg"))||{}).papel==="loja"}catch(e){return false}};
-const vitrine=()=>{if(ehEquipe())return;const b=base(),it={};for(const r of S.prods){const c=num(r[1]),pv=num(r[2]),p=pv>0?pv:c>0?sug(c,b):0;if(p)it[r[0]]=p}
- const cr=S.taxas.filter(t=>/^Crédito \d+x$/.test(t[0])).map(t=>parseInt(t[0].replace(/\D/g,"")));const v=JSON.stringify({itens:it,parc:cr.length?Math.max(...cr):1});
+const vitrine=()=>{if(ehEquipe())return;const b=base(),it={},at={};for(const r of S.prods){const p=varejo(r,b),a=atac(r,b);if(p)it[r[0]]=p;if(a)at[r[0]]=a}
+ const cr=S.taxas.filter(t=>/^Crédito \d+x$/.test(t[0])).map(t=>parseInt(t[0].replace(/\D/g,"")));const v=JSON.stringify({itens:it,parc:cr.length?Math.max(...cr):1,atac:at,amin:b.amin});
  let old=null;try{old=localStorage.getItem("romaVitrine")}catch(e){}
  if(old!==v){try{localStorage.setItem("romaVitrine",v)}catch(e){}if(window.romaSync)window.romaSync.changed("vitrine")}};
 const doEstoque=()=>{let E=null;try{E=JSON.parse(localStorage.getItem("romaEstoque"))}catch(e){}let add=false;
- for(const n of Object.keys((E&&E.modelos)||{}))if(!S.prods.some(r=>r[0]===n)){S.prods.push([n,"",""]);add=true}return add};
+ for(const n of Object.keys((E&&E.modelos)||{}))if(!S.prods.some(r=>r[0]===n)){S.prods.push([n,"","",""]);add=true}return add};
+const norm=()=>{if(!S.amodo)S.amodo="meta";if(S.apct===undefined)S.apct=50;if(S.amin===undefined)S.amin=6;for(const r of S.prods)while(r.length<4)r.push("")};
 const save=()=>{if(ehEquipe())return;try{localStorage.setItem("romaFitness",JSON.stringify(S))}catch(e){}if(window.romaSync)window.romaSync.changed("precos");vitrine()};
 const $=id=>document.getElementById(id);
 const num=v=>{if(typeof v==="number")return v;v=String(v||"").trim().replace(/\s|R\$/g,"");if(v.includes(","))v=v.replace(/\./g,"").replace(",",".");const n=parseFloat(v);return isNaN(n)?0:n};
@@ -171,10 +180,15 @@ const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const pct=v=>(v*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const taxa=n=>{const t=S.taxas.find(x=>x[0]===n);return t?num(t[1])/100:0};
-function base(){const F=S.fixos.reduce((a,f)=>a+num(f[1]),0),P=Math.max(1,num(S.pecas));return{F,R:F/P,imp:num(S.imp)/100,com:num(S.com)/100,meta:num(S.meta)/100,tref:taxa(S.ref)}}
+function base(){const F=S.fixos.reduce((a,f)=>a+num(f[1]),0),P=Math.max(1,num(S.pecas));return{F,R:F/P,imp:num(S.imp)/100,com:num(S.com)/100,meta:num(S.meta)/100,tref:taxa(S.ref),amodo:S.amodo==="desc"?"desc":"meta",apct:num(S.apct)/100,amin:Math.max(1,Math.round(num(S.amin)))}}
 const sug=(c,b)=>{const d=1-b.imp-b.com-b.tref;if(d<=0)return 0;return Math.ceil((c*(1+b.meta)+b.R)/d+0.1)-0.1};
 const lucro=(p,c,t,b)=>p-c-p*(b.imp+b.com+t)-b.R;
 const minimo=(c,b)=>(c+b.R)/(1-b.imp-b.com);
+/* atacado: meta de lucro própria sobre o custo, ou desconto sobre o preço de varejo */
+const sugA=(c,pv,b)=>{if(b.amodo==="desc")return pv>0?Math.max(0,Math.ceil(pv*(1-b.apct)+0.1)-0.1):0;const d=1-b.imp-b.com-b.tref;if(d<=0||c<=0)return 0;return Math.ceil((c*(1+b.apct)+b.R)/d+0.1)-0.1};
+const varejo=(r,b)=>{const c=num(r[1]),pv=num(r[2]);return pv>0?pv:c>0?sug(c,b):0};
+const atac=(r,b)=>{const pa=num(r[3]);return pa>0?pa:sugA(num(r[1]),varejo(r,b),b)};
+const clsA=(lc,b)=>lc<0?"bad":b.amodo==="meta"&&lc<b.apct-0.005?"warn":"ok";
 const cls=(lc,b)=>lc<0?"bad":lc>=b.meta-0.005?"ok":"warn";
 const opts=sel=>S.taxas.map(t=>`<option${t[0]===sel?" selected":""}>${esc(t[0])}</option>`).join("");
 
@@ -191,27 +205,34 @@ function calc(){
  $("k-lucro").textContent=brl(L);$("k-lucro").className=L<0?"bad":"";
  $("k-lc").textContent=pct(lc);$("k-lc").className=cls(lc,b);
  $("k-min").textContent=brl(mn);
+ {const pa=sugA(c,p,b),la=pa?lucro(pa,c,t,b):0;
+  $("t-atac").innerHTML=pa?`<span>Atacado (${b.amin}+ peças)</span><b>${brl(pa)}</b><span class="${la<0?"bad":""}">Lucro ${brl(la)}${c>0?" · "+pct(la/c)+" s/ custo":""}</span>${pa<mn?'<span class="bad">abaixo do mínimo</span>':""}`:`<span>Atacado: informe o custo</span>`}
  $("c-hint").textContent=pv>0&&pv<mn?"Atenção: abaixo do preço mínimo, esta peça dá prejuízo.":"";$("c-hint").className="hint bad";
  $("pay").innerHTML=S.taxas.map(([n])=>{const tx=taxa(n),k=n.startsWith("Crédito ")?parseInt(n.replace(/\D/g,"")):1,l=lucro(p,c,tx,b),q=c>0?l/c:0;
   return `<tr><td>${esc(n)}</td><td class="num">${pct(tx)}</td><td class="num">${k>1?k+"x "+brl(p/k):brl(p)}</td><td class="num">${brl(p*(1-tx))}</td><td class="num ${l<0?"bad":""}">${brl(l)}</td><td class="num"><b class="pill ${cls(q,b)}">${pct(q)}</b></td></tr>`}).join("");
 }
 function prods(){
  const b=base(),f=v=>v===""||v==null||num(v)===0?"":String(v).replace(".",",");
- $("plist").innerHTML=S.prods.length?S.prods.map((r,i)=>{const c=num(r[1]),pv=num(r[2]),ci=`<td class="num"><input class="pin" inputmode="decimal" data-pc="${i}" value="${esc(f(r[1]))}" placeholder="Informe" aria-label="Custo de ${esc(r[0])}"></td>`,pi=`<td class="num"><input class="pin" inputmode="decimal" data-pp="${i}" value="${esc(f(r[2]))}" placeholder="Sugerido" aria-label="Preço praticado de ${esc(r[0])}"></td>`,del=`<td><button class="ghost" data-del="${i}" aria-label="Remover ${esc(r[0])}">Remover</button></td>`;
-  if(c<=0)return `<tr class="falta"><td><b>${esc(r[0])}</b></td>${ci}<td class="num note">–</td>${pi}<td class="num">${pv>0?"<b>"+brl(pv)+"</b>":"–"}</td><td colspan="3" class="warn" style="font-size:14px">Informe o custo para calcular o preço e o lucro</td>${del}</tr>`;
-  const s=sug(c,b),p=pv>0?pv:s,l=lucro(p,c,b.tref,b),q=l/c,mn=minimo(c,b);
-  return `<tr><td><b>${esc(r[0])}</b></td>${ci}<td class="num">${brl(s)}</td>${pi}<td class="num ${pv>0&&pv<mn?"bad":""}"><b>${brl(p)}</b></td><td class="num ${l<0?"bad":""}">${brl(l)}</td><td class="num"><b class="${cls(q,b)}">${pct(q)}</b></td><td class="num">${brl(mn)}</td>${del}</tr>`}).join(""):`<tr><td colspan="9" class="note">Nenhuma peça cadastrada ainda. Use o formulário acima ou cadastre modelos na página de Estoque.</td></tr>`;
+ $("plist").innerHTML=S.prods.length?S.prods.map((r,i)=>{const c=num(r[1]),pv=num(r[2]),pa=num(r[3]),inp=(k,v,ph,lab)=>`<input class="pin" inputmode="decimal" data-${k}="${i}" value="${esc(f(v))}" placeholder="${ph}" aria-label="${lab} de ${esc(r[0])}">`,
+   del=`<td><button class="ghost" data-del="${i}" aria-label="Remover ${esc(r[0])}">Remover</button></td>`,p=varejo(r,b),sa=sugA(c,p,b),a=atac(r,b),mn=c>0?minimo(c,b):0;
+  const atacCols=(la)=>`<td class="num va">${sa?brl(sa):"–"}</td><td class="num va">${inp("pa",r[3],"Sugerido","Preço de atacado praticado")}</td><td class="num va ${mn&&a&&a<mn?"bad":""}"><b>${a?brl(a):"–"}</b></td>`+(la===null?`<td class="num va note">–</td><td class="num va note">–</td>`:`<td class="num va ${la<0?"bad":""}">${brl(la)}</td><td class="num va"><b class="${clsA(la/c,b)}">${pct(la/c)}</b></td>`);
+  if(c<=0)return `<tr class="falta"><td><b>${esc(r[0])}</b></td><td class="num">${inp("pc",r[1],"Informe","Custo")}</td><td class="num note">–</td><td class="num">${inp("pp",r[2],"Sugerido","Preço de varejo praticado")}</td><td class="num">${pv>0?"<b>"+brl(pv)+"</b>":"–"}</td><td colspan="2" class="warn" style="font-size:14px">Informe o custo</td>${atacCols(null)}<td class="num note">–</td>${del}</tr>`;
+  const l=lucro(p,c,b.tref,b),la=a?lucro(a,c,b.tref,b):null;
+  return `<tr><td><b>${esc(r[0])}</b></td><td class="num">${inp("pc",r[1],"Informe","Custo")}</td><td class="num">${brl(sug(c,b))}</td><td class="num">${inp("pp",r[2],"Sugerido","Preço de varejo praticado")}</td><td class="num ${pv>0&&pv<mn?"bad":""}"><b>${brl(p)}</b></td><td class="num ${l<0?"bad":""}">${brl(l)}</td><td class="num"><b class="${cls(l/c,b)}">${pct(l/c)}</b></td>${atacCols(la)}<td class="num">${brl(mn)}</td>${del}</tr>`}).join(""):`<tr><td colspan="14" class="note">Nenhuma peça cadastrada ainda. Use o formulário acima ou cadastre modelos na página de Estoque.</td></tr>`;
 }
 function cfg(){
  $("fixos").innerHTML=S.fixos.map((f,i)=>`<div class="row"><input aria-label="Descrição" data-fx="${i}" data-k="0" value="${esc(f[0])}"><input aria-label="Valor" class="num" inputmode="decimal" data-fx="${i}" data-k="1" value="${esc(String(f[1]).replace(".",","))}"><button class="x" data-rfx="${i}" aria-label="Remover">×</button></div>`).join("");
  $("taxas").innerHTML=S.taxas.map((t,i)=>`<div class="row2"><label for="tx${i}">${esc(t[0])}</label><input id="tx${i}" class="num" inputmode="decimal" data-tx="${i}" value="${esc(String(t[1]).replace(".",","))}"></div>`).join("");
- for(const k of["imp","com","meta","pecas","cm"])$("s-"+k).value=String(S[k]).replace(".",",");
+ for(const k of["imp","com","meta","pecas","cm","apct","amin"])$("s-"+k).value=String(S[k]).replace(".",",");
+ $("s-amodo").value=S.amodo==="desc"?"desc":"meta";
  $("s-ref").innerHTML=opts(S.ref);
  if(!$("c-pag").options.length||$("c-pag").dataset.n!=S.taxas.length){$("c-pag").innerHTML=opts(S.ref);$("c-pag").dataset.n=S.taxas.length}
 }
 function summary(){
  const b=base();
  $("fx-tot").textContent=brl(b.F);
+ $("l-apct").textContent=b.amodo==="desc"?"Desconto do atacado (%)":"Meta de lucro no atacado (%)";
+ $("s-anota").textContent=b.amodo==="desc"?"Preço do atacado = preço de varejo com "+pct(b.apct)+" de desconto (final ,90).":"Preço do atacado garante "+pct(b.apct)+" de lucro limpo sobre o custo, separado da meta do varejo ("+pct(b.meta)+").";
  $("s-rateio").textContent="Custo fixo por peça (rateio): "+brl(b.R)+" = "+brl(b.F)+" ÷ "+Math.max(1,num(S.pecas))+" peças.";
  const cm=num(S.cm),p=sug(cm,b),mc=p-cm-p*(b.imp+b.com+b.tref),pe=mc>0?Math.ceil(b.F/mc):0,lm=Math.max(1,num(S.pecas))*mc-b.F;
  $("eq").innerHTML=`<div>Preço da peça média<strong>${brl(p)}</strong></div><div>Peças/mês para pagar os fixos<strong>${pe||"–"}</strong></div><div>Faturamento mínimo/mês<strong>${pe?brl(pe*p):"–"}</strong></div><div>Lucro previsto no mês<strong>${brl(lm)}</strong></div>`;
@@ -224,7 +245,7 @@ document.addEventListener("input",e=>{const d=e.target.dataset;
  else if(!e.target.id.startsWith("c-"))return;
  all()});
 document.addEventListener("change",e=>{const d=e.target.dataset;
- if(d.pc!==undefined||d.pp!==undefined){const r=S.prods[+(d.pc??d.pp)];if(!r)return;if(d.pc!==undefined)r[1]=num(e.target.value)>0?num(e.target.value):"";else r[2]=num(e.target.value)>0?e.target.value.trim():"";all();return}
+ if(d.pc!==undefined||d.pp!==undefined||d.pa!==undefined){const r=S.prods[+(d.pc??d.pp??d.pa)];if(!r)return;while(r.length<4)r.push("");const v=num(e.target.value)>0?e.target.value.trim():"";if(d.pc!==undefined)r[1]=v?num(v):"";else if(d.pp!==undefined)r[2]=v;else r[3]=v;setTimeout(all,0);return}
  if(e.target.id==="s-ref"){S.ref=e.target.value;$("c-pag").value=S.ref;all()}else if(e.target.id==="c-pag")calc()});
 document.addEventListener("click",e=>{const d=e.target.dataset;
  if(d.del!==undefined){const r=S.prods[+d.del];let est=0;try{const E=JSON.parse(localStorage.getItem("romaEstoque"))||{};for(const k in (E.est||{}))if(k.split("|")[0]===r[0])est+=Math.max(0,E.est[k])}catch(err){}
@@ -234,17 +255,17 @@ document.addEventListener("click",e=>{const d=e.target.dataset;
 $("b-fixo").onclick=()=>{S.fixos.push(["Novo custo",0]);cfg();all()};
 $("b-reset").onclick=()=>{const keep=S.prods;S=JSON.parse(JSON.stringify(DEF));S.prods=keep;$("c-pag").innerHTML="";cfg();all()};
 $("f-add").addEventListener("submit",e=>{e.preventDefault();const n=$("p-nome").value.trim().replace(/\s+/g," ").replace(/\|/g,"/"),c=num($("p-custo").value);if(!n||c<=0)return;if(S.prods.some(r=>r[0].toLowerCase()===n.toLowerCase())){$("copy-msg").textContent="Já existe uma peça com esse nome.";return}
- S.prods.push([n,c,$("p-preco").value.trim()]);$("p-nome").value=$("p-custo").value=$("p-preco").value="";$("p-nome").focus();all()});
-$("b-copy").onclick=async()=>{const b=base(),rows=[["Peça","Custo","Preço sugerido","Preço de venda","Lucro limpo","Lucro s/ custo","Preço mínimo"]].concat(S.prods.map(r=>{const c=num(r[1]),s=sug(c,b),p=num(r[2])>0?num(r[2]):s,l=lucro(p,c,b.tref,b);return[r[0],c,s,p,l,c>0?l/c:0,minimo(c,b)].map((v,i)=>i===0?v:i===5?pct(v):v.toFixed(2).replace(".",","))}));
+ S.prods.push([n,c,$("p-preco").value.trim(),""]);$("p-nome").value=$("p-custo").value=$("p-preco").value="";$("p-nome").focus();all()});
+$("b-copy").onclick=async()=>{const b=base(),m=v=>typeof v==="number"?v.toFixed(2).replace(".",","):v,rows=[["Peça","Custo","Preço unitário (varejo)","Lucro varejo","Preço atacado","Lucro atacado","Preço mínimo"]].concat(S.prods.map(r=>{const c=num(r[1]),p=varejo(r,b),a=atac(r,b);return[r[0],c||"",p||"",c&&p?lucro(p,c,b.tref,b):"",a||"",c&&a?lucro(a,c,b.tref,b):"",c?minimo(c,b):""].map(m)}));
  try{await navigator.clipboard.writeText(rows.map(r=>r.join("\t")).join("\n"));$("copy-msg").textContent="Copiado. Cole no Excel ou no WhatsApp."}catch(err){$("copy-msg").textContent="Não foi possível copiar neste navegador."}};
-doEstoque();cfg();all();
-const reread=()=>{try{const n=JSON.parse(localStorage.getItem("romaFitness"));if(n&&Array.isArray(n.prods)&&JSON.stringify(n)!==JSON.stringify(S)){S=n;cfg();summary();calc();prods();vitrine()}}catch(err){}if(doEstoque()){prods();save()}gate()};
+norm();doEstoque();cfg();all();
+const reread=()=>{try{const n=JSON.parse(localStorage.getItem("romaFitness"));if(n&&Array.isArray(n.prods)&&JSON.stringify(n)!==JSON.stringify(S)){S=n;norm();cfg();summary();calc();prods();vitrine()}}catch(err){}if(doEstoque()){prods();save()}gate()};
 window.addEventListener("storage",e=>{if(e.key==="romaFitness"||e.key==="romaEstoque"||e.key==="romaSyncCfg")reread()});
 window.romaRefresh=reread;
 function gate(){}
 window.romaPapel=()=>reread();
 window.romaTabelas=k=>{if(k!=="precos")return null;const b=base(),f=v=>Math.round(v*100)/100;
- return[["Peça","Custo","Preço praticado","Preço de venda final","Lucro limpo","Lucro sobre o custo"]].concat(S.prods.map(r=>{const c=num(r[1]),pv=num(r[2]),p=pv>0?pv:c>0?sug(c,b):0,l=c>0&&p?lucro(p,c,b.tref,b):"";return[r[0],c||"",pv||"",p?f(p):"",l===""?"":f(l),l===""?"":f(l/c)]}))};
+ return[["Peça","Custo","Varejo praticado","Preço unitário (varejo)","Lucro varejo","Lucro varejo s/ custo","Atacado praticado","Preço atacado","Lucro atacado","Lucro atacado s/ custo"]].concat(S.prods.map(r=>{const c=num(r[1]),pv=num(r[2]),p=varejo(r,b),a=atac(r,b),l=c>0&&p?lucro(p,c,b.tref,b):"",la=c>0&&a?lucro(a,c,b.tref,b):"";return[r[0],c||"",pv||"",p?f(p):"",l===""?"":f(l),l===""?"":f(l/c),num(r[3])||"",a?f(a):"",la===""?"":f(la),la===""?"":f(la/c)]}))};
 window.addEventListener("pageshow",reread);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)reread()});
 }

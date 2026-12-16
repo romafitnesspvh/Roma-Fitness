@@ -73,6 +73,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 10px;
   <form class="mov" id="f-mov">
     <div class="w2"><label>Tipo</label><div class="tipo" role="group" aria-label="Tipo de movimento">
       <button type="button" data-t="entrada" aria-pressed="true">Entrada</button><button type="button" data-t="venda" aria-pressed="false">Venda</button><button type="button" data-t="ajuste" aria-pressed="false">Ajuste</button></div></div>
+    <div class="w2" id="w-canal" hidden style="grid-column:1/-1;max-width:420px"><label>Venda no</label><div class="tipo" role="group" aria-label="Venda no varejo ou no atacado">
+      <button type="button" data-c="varejo" aria-pressed="true">Varejo (unitário)</button><button type="button" data-c="atacado" aria-pressed="false">Atacado</button></div></div>
     <div class="w2"><label for="m-prod">Modelo</label><select id="m-prod"></select></div>
     <div><label for="m-tam">Tamanho</label><select id="m-tam"></select></div>
     <div><label for="m-cor">Cor</label><select id="m-cor"></select></div>
@@ -90,7 +92,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 10px;
 .card header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .card h3{font-size:19px}
 .price{font-family:Archivo,sans-serif;font-weight:800;font-size:22px;color:var(--wine);white-space:nowrap;text-align:right}
-.price small{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}
+.price small{display:block;font:500 12px Inter,sans-serif;color:var(--mute)}.price small.pa{font-weight:700;color:var(--wine);margin-top:4px;font-size:13px}
 .semp{font-size:13px;font-weight:600;color:var(--warn);text-align:right;max-width:170px}.semp a{color:var(--wine)}
 .grid td,.grid th{text-align:center;padding:6px 4px;border-bottom:1px solid var(--line)}.grid th:first-child,.grid td:first-child{text-align:left}
 .grid button{min-height:36px;min-width:40px;padding:0 6px;border-radius:8px;border:1.5px solid transparent;background:var(--soft);color:var(--ink);font-family:Archivo,sans-serif;font-weight:700}
@@ -150,7 +152,7 @@ const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return nu
 const clean=s=>String(s).trim().replace(/\s+/g," ").replace(/\|/g,"/");
 const list=s=>[...new Set(String(s).split(",").map(clean).filter(Boolean))];
 const SIZES=["PP","P","M","G","GG","XG","Único"],UNICA="Única";
-let V={itens:{},parc:1},E,tipo="entrada",editing=null;
+let V={itens:{},parc:1},E,tipo="entrada",canal="varejo",editing=null;
 function loadE(){E=load("romaEstoque")||{};
  if(Array.isArray(E.itens)){const n={modelos:{},est:{},mov:[]},byId={};/* migra versão anterior */
   for(const it of E.itens){const m=n.modelos[it.p]||(n.modelos[it.p]={tams:[],cores:[],min:num(it.m)||2}),c=it.c?clean(it.c):UNICA;
@@ -160,6 +162,9 @@ function loadE(){E=load("romaEstoque")||{};
 const saveE=()=>{try{localStorage.setItem("romaEstoque",JSON.stringify(E))}catch(e){}if(window.romaSync)window.romaSync.changed("estoque")};
 const readP=()=>{const v=load("romaVitrine");V=v&&v.itens?v:{itens:{},parc:1}};/* só preço final de venda: esta página não recebe custos */
 function preco(nome){const p=num(V.itens[nome]);return p>0?p:null}
+function precoAt(nome){const p=num((V.atac||{})[nome]);return p>0?p:null}
+const aMin=()=>Math.max(1,Math.round(num(V.amin))||1);
+const precoVenda=(nome,cn)=>cn==="atacado"?precoAt(nome):preco(nome);
 const maxParc=()=>Math.max(1,num(V.parc));
 function modelos(){/* une os modelos do estoque com as peças cadastradas em Preços */
  for(const n of Object.keys(E.modelos))if(E.modelos[n].auto&&!(n in V.itens))delete E.modelos[n];
@@ -182,7 +187,7 @@ function render(){
   for(const t of m.tams)for(const c of cs){const v=qty(n,t,c);tot+=Math.max(0,v);if(v<=num(m.min))low++}
   if(m.auto)low=0;pecas+=tot;if(pr)valor+=tot*pr;baixo+=low;
   if(q&&!(n+" "+cs.join(" ")).toLowerCase().includes(q))return"";if(sb&&!low)return"";
-  const head=pr?`<div class="price">${brl(pr)}<small>até ${np}x de ${brl(pr/np)}</small></div>`:`<div class="semp">Preço de venda ainda não definido</div>`;
+  const pa=precoAt(n),head=pr?`<div class="price">${brl(pr)}<small>até ${np}x de ${brl(pr/np)}</small>${pa?`<small class="pa">Atacado ${brl(pa)} · ${aMin()}+ peças</small>`:""}</div>`:`<div class="semp">Preço de venda ainda não definido</div>`;
   const grid=m.tams.length?`<div class="scroll"><table class="grid"><thead><tr><th>Cor</th>${m.tams.map(t=>`<th>${esc(t)}</th>`).join("")}<th>Total</th></tr></thead><tbody>${cs.map(c=>{let rt=0;
    return `<tr><td>${esc(c)}</td>${m.tams.map(t=>{const v=qty(n,t,c);rt+=Math.max(0,v);return `<td><button type="button" class="${v<=0?"z":v<=num(m.min)?"l":""}" data-pick="${esc(n)}|${esc(t)}|${esc(c)}" aria-label="${esc(n)} ${esc(t)} ${esc(c)}: ${v} peças">${v}</button></td>`}).join("")}<td class="num"><b>${rt}</b></td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">Sem tamanhos. Toque em Editar e escolha os tamanhos.</p>`;
   return `<article class="card"><header><div><h3>${esc(n)}</h3><div class="note">${tot} peças${pr?" · "+brl(tot*pr)+" em estoque":""}</div></div>${head}</header>${grid}
@@ -191,24 +196,29 @@ function render(){
  const now=new Date(),vm=E.mov.filter(x=>x.tipo==="venda"&&new Date(x.d).getMonth()===now.getMonth()&&new Date(x.d).getFullYear()===now.getFullYear());
  $("k-pecas").textContent=pecas.toLocaleString("pt-BR");$("k-venda").textContent=brl(valor);$("k-baixo").textContent=baixo;
  $("k-mes").textContent=brl(vm.reduce((a,x)=>a+(x.v||0),0));
- $("hist").innerHTML=E.mov.slice(-60).reverse().map((x,i)=>`<tr><td>${new Date(x.d).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${{entrada:"Entrada",venda:"Venda",ajuste:"Ajuste"}[x.tipo]}</td><td>${esc(x.p)} · ${esc(x.t)} · ${esc(x.c)}</td><td class="num">${x.tipo==="venda"?"−"+x.q:x.tipo==="entrada"?"+"+x.q:"= "+x.novo}</td><td class="num">${x.v?brl(x.v):"–"}</td><td>${i===0?`<button class="ghost sm" data-undo="${esc(x.id)}">Desfazer</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6" class="note">Sem movimentos ainda.</td></tr>`;
+ $("hist").innerHTML=E.mov.slice(-60).reverse().map((x,i)=>`<tr><td>${new Date(x.d).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${x.tipo==="venda"&&x.canal==="atacado"?"Venda (atacado)":{entrada:"Entrada",venda:"Venda",ajuste:"Ajuste"}[x.tipo]}</td><td>${esc(x.p)} · ${esc(x.t)} · ${esc(x.c)}</td><td class="num">${x.tipo==="venda"?"−"+x.q:x.tipo==="entrada"?"+"+x.q:"= "+x.novo}</td><td class="num">${x.v?brl(x.v):"–"}</td><td>${i===0?`<button class="ghost sm" data-undo="${esc(x.id)}">Desfazer</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6" class="note">Sem movimentos ainda.</td></tr>`;
  fillSel();preview();
 }
-function preview(){const p=$("m-prod").value,m=E.modelos[p];if(!m){$("prev").textContent="";return}
- const t=$("m-tam").value,c=$("m-cor").value,n=Math.max(0,Math.round(num($("m-qtd").value))),pr=preco(p),em=qty(p,t,c);
+function preview(){const p=$("m-prod").value,m=E.modelos[p];$("w-canal").hidden=tipo!=="venda";if(!m){$("prev").textContent="";return}
+ const t=$("m-tam").value,c=$("m-cor").value,n=Math.max(0,Math.round(num($("m-qtd").value))),pr=precoVenda(p,tipo==="venda"?canal:"varejo"),pa=precoAt(p),em=qty(p,t,c);
  $("l-qtd").textContent=tipo==="ajuste"?"Quantidade contada":"Quantidade";
- let h=pr?`Preço de venda: <b>${brl(pr)}</b>`:`<span class="warn">Preço de venda ainda não definido</span>`;
+ const lab=tipo==="venda"&&canal==="atacado"?"Preço no atacado":"Preço unitário";
+ let h=pr?`${lab}: <b>${brl(pr)}</b>`:`<span class="warn">${lab} ainda não definido</span>`;
+ if(tipo!=="venda"&&pa)h+=` · Atacado: <b>${brl(pa)}</b> (${aMin()}+ peças)`;
  if(tipo==="venda"&&pr)h+=` · Total da venda: <b>${brl(pr*n)}</b>`;
+ if(tipo==="venda"&&canal==="atacado"&&n<aMin())h+=` · <span class="warn">O atacado é a partir de ${aMin()} peças</span>`;
+ if(tipo==="venda"&&canal==="varejo"&&pa&&n>=aMin())h+=` · <span class="warn">${n} peças: no atacado sairia ${brl(pa*n)}</span>`;
  h+=` · Em estoque (${esc(t)}, ${esc(c)}): <b>${em}</b>`;
  if(tipo==="venda"&&n>em)h+=` · <span class="bad">Venda maior que o estoque</span>`;
  $("prev").innerHTML=h}
 /* movimento */
-document.querySelectorAll(".tipo button").forEach(b=>b.onclick=()=>{tipo=b.dataset.t;document.querySelectorAll(".tipo button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("b-mov").textContent={entrada:"Registrar entrada",venda:"Registrar venda",ajuste:"Ajustar"}[tipo];preview()});
+document.querySelectorAll(".tipo button[data-c]").forEach(b=>b.onclick=()=>{canal=b.dataset.c;document.querySelectorAll(".tipo button[data-c]").forEach(x=>x.setAttribute("aria-pressed",x===b));preview()});
+document.querySelectorAll(".tipo button[data-t]").forEach(b=>b.onclick=()=>{tipo=b.dataset.t;document.querySelectorAll(".tipo button[data-t]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("b-mov").textContent={entrada:"Registrar entrada",venda:"Registrar venda",ajuste:"Ajustar"}[tipo];preview()});
 $("m-prod").addEventListener("change",()=>{if($("m-prod").value==="__novo"){$("m-prod").selectedIndex=0;startNew();return}fillVar();preview()});
 ["m-tam","m-cor","m-qtd"].forEach(id=>$(id).addEventListener("input",preview));
 $("f-mov").addEventListener("submit",e=>{e.preventDefault();const p=$("m-prod").value,m=E.modelos[p],t=$("m-tam").value,c=$("m-cor").value,n=Math.round(num($("m-qtd").value));
  if(!m||!t||!c||n<0||(n===0&&tipo!=="ajuste"))return;const k=p+"|"+t+"|"+c,mv={id:uid(),d:new Date().toISOString(),tipo,p,t,c,q:n};
- if(tipo==="entrada")E.est[k]=qty(p,t,c)+n;else if(tipo==="venda"){E.est[k]=qty(p,t,c)-n;const pr=preco(p);mv.v=pr?pr*n:0}else{mv.ant=qty(p,t,c);mv.novo=n;E.est[k]=n}
+ if(tipo==="entrada")E.est[k]=qty(p,t,c)+n;else if(tipo==="venda"){E.est[k]=qty(p,t,c)-n;const pr=precoVenda(p,canal);mv.v=pr?pr*n:0;mv.canal=canal}else{mv.ant=qty(p,t,c);mv.novo=n;E.est[k]=n}
  delete m.auto;E.mov.push(mv);if(E.mov.length>3000)E.mov=E.mov.slice(-3000);saveE();$("m-qtd").value=1;render()});
 /* cadastro de modelo */
 function chips(sel){$("chips").innerHTML=SIZES.map(s=>`<button type="button" data-sz="${s}" aria-pressed="${sel.includes(s)}">${s}</button>`).join("")}
@@ -243,8 +253,8 @@ $("busca").addEventListener("input",render);$("so-baixo").addEventListener("chan
 /* backup */
 $("b-down").onclick=()=>{const blob=new Blob([JSON.stringify({estoque:E},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="roma-fitness-backup-"+new Date().toLocaleDateString("pt-BR").split("/").reverse().join("-")+".json";document.body.appendChild(a);a.click();a.remove();$("b-msg").textContent="Backup baixado."};
 $("f-up").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.estoque)throw 0;localStorage.setItem("romaEstoque",JSON.stringify(d.estoque));loadE();$("b-msg").textContent="Backup restaurado.";render()}catch(err){$("b-msg").textContent="Esse arquivo não é um backup válido."}e.target.value=""};
-$("b-csv").onclick=async()=>{const rows=[["Modelo","Tamanho","Cor","Quantidade","Preço de venda","Valor em estoque"]];
- for(const n of modelos()){const m=E.modelos[n],pr=preco(n);for(const c of coresDe(m))for(const t of m.tams){const v=qty(n,t,c);rows.push([n,t,c,v,pr?pr.toFixed(2).replace(".",","):"",pr?(Math.max(0,v)*pr).toFixed(2).replace(".",","):""])}}
+$("b-csv").onclick=async()=>{const rows=[["Modelo","Tamanho","Cor","Quantidade","Preço unitário (varejo)","Preço atacado","Valor em estoque (varejo)"]];
+ for(const n of modelos()){const m=E.modelos[n],pr=preco(n);for(const c of coresDe(m))for(const t of m.tams){const v=qty(n,t,c);rows.push([n,t,c,v,pr?pr.toFixed(2).replace(".",","):"",precoAt(n)?precoAt(n).toFixed(2).replace(".",","):"",pr?(Math.max(0,v)*pr).toFixed(2).replace(".",","):""])}}
  try{await navigator.clipboard.writeText(rows.map(r=>r.join("\t")).join("\n"));$("b-msg").textContent="Copiado. Cole no Excel."}catch(err){$("b-msg").textContent="Não foi possível copiar neste navegador."}};
 /* comunicação com a página de Preços */
 window.addEventListener("storage",e=>{if(e.key==="romaEstoque")loadE();if(e.key==="romaVitrine"||e.key==="romaEstoque")render();if(e.key==="romaSyncCfg")navGate()});
@@ -255,9 +265,9 @@ window.romaRefresh=()=>{loadE();render()};
 function navGate(){const c=load("romaSyncCfg")||{};$("nav-precos").hidden=c.papel==="loja"}
 window.romaPapel=()=>{navGate();render()};navGate();
 window.romaTabelas=k=>{if(k!=="estoque")return null;readP();const f=v=>Math.round(v*100)/100;
- const est=[["Modelo","Tamanho","Cor","Quantidade","Preço de venda","Valor em estoque"]];
- for(const n of modelos()){const m=E.modelos[n],p=preco(n);for(const c of coresDe(m))for(const t of m.tams){const v=qty(n,t,c);est.push([n,t,c,v,p?f(p):"",p?f(Math.max(0,v)*p):""])}}
- const mov=[["Data","Tipo","Modelo","Tamanho","Cor","Quantidade","Valor da venda"]].concat(E.mov.slice().reverse().map(x=>[new Date(x.d).toLocaleString("pt-BR"),{entrada:"Entrada",venda:"Venda",ajuste:"Ajuste"}[x.tipo],x.p,x.t,x.c,x.tipo==="ajuste"?x.novo:x.q,x.v?f(x.v):""]));
+ const est=[["Modelo","Tamanho","Cor","Quantidade","Preço unitário (varejo)","Preço atacado","Valor em estoque (varejo)"]];
+ for(const n of modelos()){const m=E.modelos[n],p=preco(n);for(const c of coresDe(m))for(const t of m.tams){const v=qty(n,t,c);est.push([n,t,c,v,p?f(p):"",precoAt(n)?f(precoAt(n)):"",p?f(Math.max(0,v)*p):""])}}
+ const mov=[["Data","Tipo","Canal","Modelo","Tamanho","Cor","Quantidade","Valor da venda"]].concat(E.mov.slice().reverse().map(x=>[new Date(x.d).toLocaleString("pt-BR"),{entrada:"Entrada",venda:"Venda",ajuste:"Ajuste"}[x.tipo],x.tipo==="venda"?(x.canal==="atacado"?"Atacado":"Varejo"):"",x.p,x.t,x.c,x.tipo==="ajuste"?x.novo:x.q,x.v?f(x.v):""]));
  return{"Estoque":est,"Movimentos":mov}};
 loadE();chips(["P","M","G","GG"]);render();
 }

@@ -73,6 +73,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;
       <div><label for="c-custo">Custo da peça (R$)</label><input id="c-custo" inputmode="decimal" value="100"></div>
       <div><label for="c-pag">Forma de pagamento</label><select id="c-pag"></select></div>
       <div><label for="c-preco">Preço que vou cobrar (opcional)</label><input id="c-preco" inputmode="decimal" placeholder="Em branco = preço sugerido"><div class="hint" id="c-hint"></div></div>
+      <div><label for="c-lat">Lucro por peça no atacado (R$)</label><input id="c-lat" inputmode="decimal" placeholder="Em branco = usa a % do atacado"></div>
     </div>
     <div class="tag" aria-live="polite">
       <div class="lbl" id="t-lbl">Preço sugerido</div>
@@ -205,8 +206,8 @@ function calc(){
  $("k-lucro").textContent=brl(L);$("k-lucro").className=L<0?"bad":"";
  $("k-lc").textContent=pct(lc);$("k-lc").className=cls(lc,b);
  $("k-min").textContent=brl(mn);
- {const pa=sugA(c,p,b),la=pa?lucro(pa,c,t,b):0;
-  $("t-atac").innerHTML=pa?`<span>Atacado (${b.amin}+ peças)</span><b>${brl(pa)}</b><span class="${la<0?"bad":""}">Lucro ${brl(la)}${c>0?" · "+pct(la/c)+" s/ custo":""}</span>${pa<mn?'<span class="bad">abaixo do mínimo</span>':""}`:`<span>Atacado: informe o custo</span>`}
+ {const lw=num($("c-lat").value),d=1-b.imp-b.com-t,pa=lw>0?(d>0&&c>0?Math.ceil((c+lw+b.R)/d+0.1)-0.1:0):sugA(c,p,b),la=pa?lucro(pa,c,t,b):0;
+  $("t-atac").innerHTML=pa?`<span>Atacado (${b.amin}+ peças)${lw>0?" · lucro de "+brl(lw)+" por peça":""}</span><b>${brl(pa)}</b><span class="${la<0?"bad":""}">Lucro ${brl(la)}${c>0?" · "+pct(la/c)+" s/ custo":""}</span>${pa<mn?'<span class="bad">abaixo do mínimo</span>':""}`:`<span>Atacado: informe o custo</span>`}
  $("c-hint").textContent=pv>0&&pv<mn?"Atenção: abaixo do preço mínimo, esta peça dá prejuízo.":"";$("c-hint").className="hint bad";
  $("pay").innerHTML=S.taxas.map(([n])=>{const tx=taxa(n),k=n.startsWith("Crédito ")?parseInt(n.replace(/\D/g,"")):1,l=lucro(p,c,tx,b),q=c>0?l/c:0;
   return `<tr><td>${esc(n)}</td><td class="num">${pct(tx)}</td><td class="num">${k>1?k+"x "+brl(p/k):brl(p)}</td><td class="num">${brl(p*(1-tx))}</td><td class="num ${l<0?"bad":""}">${brl(l)}</td><td class="num"><b class="pill ${cls(q,b)}">${pct(q)}</b></td></tr>`}).join("");
